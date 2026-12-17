@@ -65,17 +65,30 @@ def pbs_asset():
         suffix = "-x86_64-pc-windows-msvc-install_only.zip"
     else:
         raise RuntimeError(f"unsupported platform: {system} {machine}")
-    req = urllib.request.Request(
-        "https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest",
-        headers={"User-Agent": "yepython-ci"},
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.load(resp)
-    for asset in data.get("assets", []):
-        name = asset["name"]
-        if name.startswith("cpython-3.11") and name.endswith(suffix):
-            return asset["browser_download_url"], name
-    raise RuntimeError(f"no CPython 3.11 asset for suffix {suffix}")
+    import time
+    last_err = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                "https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest",
+                headers={"User-Agent": "yepython-ci"},
+            )
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.load(resp)
+            for asset in data.get("assets", []):
+                name = asset["name"]
+                if name.startswith("cpython-3.11") and name.endswith(suffix):
+                    return asset["browser_download_url"], name
+            break
+        except Exception as e:  # rate limit / network — retry, then pinned fallback
+            last_err = e
+            log(f"GitHub API try {attempt + 1} failed: {e}")
+            time.sleep(5 * (attempt + 1))
+    rel, ver = "20261215", "3.11.18"
+    name = f"cpython-{ver}+{rel}{suffix}"
+    url = f"https://github.com/astral-sh/python-build-standalone/releases/download/{rel}/{name}"
+    log(f"falling back to pinned PBS release: {url} (api error: {last_err})")
+    return url, name
 
 
 def fetch_pbs():
@@ -92,9 +105,14 @@ def fetch_pbs():
         with zipfile.ZipFile(tmp) as zf:
             zf.extractall(RES)
     tmp.unlink(missing_ok=True)
-    exe = PYDIR / ("Scripts/python.exe" if platform.system() == "Windows" else "bin/python3")
-    if not exe.exists():
-        exe = PYDIR / "bin/python3.11"
+    exe = None
+    for cand in ("python.exe", "bin/python.exe", "Scripts/python.exe",
+                 "bin/python3.11", "bin/python3", "bin/python"):
+        if (PYDIR / cand).exists():
+            exe = PYDIR / cand
+            break
+    if exe is None:
+        raise RuntimeError(f"no python executable found under {PYDIR}")
     out = subprocess.run([str(exe), "-c", "import sys; print(sys.version)"], capture_output=True, text=True)
     log(f"bundled python: {out.stdout.strip()} {out.stderr.strip()}")
     tk = subprocess.run([str(exe), "-c", "import tkinter; print('tkinter ok')"], capture_output=True, text=True)

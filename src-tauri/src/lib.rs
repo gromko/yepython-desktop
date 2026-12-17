@@ -158,9 +158,16 @@ fn candidate_bases(app: &tauri::AppHandle) -> Vec<PathBuf> {
 }
 
 fn find_bundled(app: &tauri::AppHandle) -> Option<(PathBuf, PathBuf)> {
+    const EXE_CANDIDATES: &[&str] = &[
+        "python/bin/python3.11",
+        "python/bin/python3",
+        "python/bin/python",
+        "python/python.exe",
+        "python/bin/python.exe",
+    ];
     for base in candidate_bases(app) {
-        for name in ["python3.11", "python3", "python"] {
-            let exe = base.join("python").join("bin").join(name);
+        for rel in EXE_CANDIDATES {
+            let exe = base.join(rel);
             if is_executable(&exe) {
                 return Some((exe, base.join("python")));
             }
