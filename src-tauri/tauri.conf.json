@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ЄPython",
+  "version": "0.2.0",
+  "identifier": "ua.pp.yepython.desktop",
+  "build": {
+    "frontendDist": "../web",
+    "devUrl": "http://localhost:1430",
+    "beforeDevCommand": "npm run serve:web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ЄPython — програмувати просто!",
+        "width": 1280,
+        "height": 850,
+        "minWidth": 720,
+        "minHeight": 480,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "../web/icon.png",
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
+    "category": "Education",
+    "shortDescription": "Середовище програмування Python для навчання",
+    "longDescription": "ЄPython — десктопний застосунок для написання та виконання програм мовою Python (CPython) з класичними бібліотеками.",
+    "resources": [
+      "resources/python",
+      "resources/wheels",
+      "resources/requirements.txt"
+    ]
+  }
+}

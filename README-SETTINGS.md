@@ -2,7 +2,7 @@
 
 Цей документ описує, які налаштування є в ЄPython, де вони зберігаються і як відрізняти їх від даних та параметрів запуску.
 
-> Коротко: більшість налаштувань зберігається у `localStorage` браузера під префіксом `OPT_` або у власних ключах (`epython_lang`, `epython_runtime_libs`, `pythonny.lang`). Частина стану живе лише до перезавантаження сторінки, а параметри адресного рядка задають режим запуску, а не постійні налаштування.
+> Коротко: більшість налаштувань зберігається у `localStorage` браузера під префіксом `OPT_` або у власних ключах (`epython_lang`, `pythonny.lang`). Частина стану живе лише до перезавантаження сторінки, а параметри адресного рядка задають режим запуску, а не постійні налаштування.
 
 ---
 
@@ -49,7 +49,6 @@ setOption(name, value)         // пише localStorage['OPT_' + name] = value
 | `OPT_code_style` | Кольори редактора | `light` | `light`, `dusk`, `dark` | так |
 | `OPT_output_style` | Кольори консолі | `dark` | `light`, `dusk`, `dark` | так |
 | `epython_lang` | Мова інтерфейсу | мова браузера, інакше `en` | 20 кодів мов | так |
-| `epython_runtime_libs` | Середовище виконання → бібліотеки | `{"p5":true,"pandas":true,"sqlite3":true,"processing":true}` | JSON із чотирма булевими полями | так |
 | `pythonny.lang` | Tk-вікна (не має UI) | `uk` | `uk`, `en` | так |
 | `teacher_theme` | Тільки `teacher_app.html` | `dark` | `light`, `dark` | так |
 
@@ -111,7 +110,7 @@ CSS-змінні для тем оголошені безпосередньо в 
 
 У вікні (`index.html:1025-1054`) показано:
 
-- версію Skulpt (`1.3.0`) і Python (`3.7+`) — це довідкові відомості, не налаштування;
+- версію CPython і шлях до виконуваного файлу Python — це довідкові відомості, не налаштування;
 - кнопку вибору мови `#epylang_btn`, яку динамічно додає `lib/main.js:16-26`;
 - таблицю підтримуваних бібліотек `#rt_libs_tbody`.
 
@@ -125,9 +124,9 @@ CSS-змінні для тем оголошені безпосередньо в 
 | `pandas` | так |
 | `processing` | так |
 | `sqlite3` | так |
-| `arduino`, `easygui`, `matplotlib`, `microbit`, `music`, `numpy`, `pygame`, `pgzrun`, `robot`, `SimpleGraphics`, `soundfx`, `tkinter`, `turtle`, `withcode`, `os`, `PIL` | ні (чекбокс увімкнено й заблоковано) |
+| класичні бібліотеки CPython (`tkinter`, `turtle`, `numpy`, `pandas`, `matplotlib`, `pygame`, `PIL`, …) | ні (лише статус «встановлено/відсутня») |
 
-Стан зберігається у `epython_runtime_libs` як JSON-об’єкт (`lib/addfuncs.js:27,44-56,90-96`). Типові значення — усі чотири прапорці `true`.
+Десктопна версія не зберігає прапорців бібліотек: доступність модулів визначає встановлений CPython, а відсутні pip-пакети встановлюються кнопкою у цьому діалозі (`pip install`).
 
 > Зміни набувають чинності **після перезавантаження сторінки**, бо відповідні скрипти підключаються у `index.html:513-531` під час завантаження.
 
@@ -206,7 +205,7 @@ uk pl cs sk bg sr hr en de nl sv da no fr es it pt ro lt lv
 | Бічна панель файлів проєкту | `#btn_toggle_file_sidebar`, `lib/lib.js:2067-2084` |
 | Мобільне розгортання нижньої панелі | інлайн-скрипт `index.html:1160-1188` |
 | Режим іспиту | тільки `?mode=exam`, `index.html:681-725` |
-| Режим робота, швидкість/скін/сітка/згорнута карта | `index.html:662-679`, `lib/skulpt/robot/robot-ui.js` (швидкість за замовчуванням `5`) |
+| Режим іспиту (exam), параметри завдання | `index.html` (`?mode=exam`), `lib/checker.js` |
 | Поточний файл і назва проєкту | `PythonIDE.currentFile = 'mycode.py'`, `index.html:799-805` |
 
 Параметри адресного рядка (`mode`, `load`, `run`, `code`, `runcode`, `paste`, `assets`, `task`, `world`) належать до **запуску**, а не до постійних налаштувань. Виняток — `lang`: він змінює постійну мову. Повний перелік — у [README-VFS.md](README-VFS.md).
@@ -273,7 +272,7 @@ Tk-рушій має власну локалізацію, окрему від ID
 |---|---|
 | `lib/lib.js` | `getOption`/`setOption`, обробники налаштувань, теми, режим запуску, дії панелей |
 | `index.html` | розмітка `#settings`, `#runtime_env`, CSS-змінні тем, довідка з клавішами |
-| `lib/addfuncs.js` | список `RT_LIBS`, ключ `epython_runtime_libs`, діалог середовища виконання |
+| `lib/addfuncs.js` | список класичних бібліотек RT_LIBS, діалог середовища виконання (CPython + pip) |
 | `lib/langloader.js` | мова IDE, `epython_lang`, діалог вибору, `window.EPYTHON_LANG_DIR` |
 | `lib/main.js` | кнопка мови в діалозі, застосування перекладів, перший запуск |
 | `lib/tk/tk-window-system.js` | `pythonny.lang`, `MESSAGES`, `ICONS`, `setLanguage()` |

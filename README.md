@@ -1,197 +1,146 @@
-# 🐍 YePython (ЄPython) — Programming Made Simple!
+# 🐍 ЄPython (YePython) — десктопне середовище програмування
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Python](https://img.shields.io/badge/Python-3.7+-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
+[![Tauri](https://img.shields.io/badge/Tauri-2-blue.svg)](https://tauri.app/)
 [![Made in Ukraine](https://img.shields.io/badge/Made%20in-%F0%9F%87%BA%F0%9F%87%A6%20Ukraine-yellow)](https://yepython.github.io/)
 
-**YePython (ЄPython)** is a free, browser-based online environment for writing, running, and debugging Python code. Designed for students, teachers, and beginners, it makes learning programming accessible, secure, and convenient without requiring any software installation on your computer.
+**ЄPython** — безкоштовне десктопне середовище для написання, запуску та налагодження коду на Python для учнів, студентів і викладачів.
 
-🔗 **Try it now:** [yepython.github.io](https://yepython.github.io/) *(replace with your actual project URL)*
-
----
-
-## ✨ Key Features
-
-- 🚀 **Runs in the Browser**: No installation required. Works fast and smoothly even on older or low-spec hardware.
-- 🔒 **Privacy First**: Code executes locally in your browser via **Skulpt**. Your data is never sent to or collected by any server.
-- 💾 **Smart Local Storage**: Automatically saves copies of your code to browser storage every time you run it, allowing you to view history and restore previous versions.
-- 📂 **Virtual File System**: Full support for file operations (`os`, `open`, `sqlite3`, etc.) directly in the browser, simulating a real operating system environment.
-- 🎨 **Flexible UI Customization**: 
-  - Editor and console themes: Day, Twilight, Night.
-  - Adjustable font sizes for both code and output text.
-  - Transparent output window mode (lets you see your code behind the results).
-- 🎬 **Execution Modes**: 
-  - Run entire program (instant execution).
-  - Step-by-step execution (`Shift + F5`).
-  - Line-by-line animation with configurable delay for educational algorithm breakdown.
-- 🔗 **Easy Sharing**: Share your code via Base64 links (code embedded in the URL, works offline) or short links via `dpaste.com` (with configurable expiry: 1 day, 1 week, 1 month, or 1 year). You can also host your own code and load it via a `?load=` URL parameter.
+Інтерфейс лишається на HTML/JS/CSS, але застосунок тепер **десктопний (Tauri)**, а програми виконує **справжній CPython** —
+без браузерного емулятора Skulpt і без емуляторів бібліотек: усі бібліотеки — класичні.
 
 ---
 
-## 📦 Supported Libraries "Out of the Box"
+## ✨ Можливості
 
-YePython provides access to a powerful set of libraries typically available only in full local environments:
-
-| Category | Libraries |
-| :--- | :--- |
-| **Scientific Computing & Data Science** | `numpy`, `pandas`, `scipy`, `matplotlib` |
-| **Graphics, Games & GUI** | `pygame`, `pgzrun`, `p5`, `turtle`, `tkinter`, `PIL`, `easygui`, `simplegraphics` |
-| **File & OS Operations** | `os`, `shutil`, `tempfile`, `csv`, `json`, `sqlite3`, `enum` |
-| **Network & Web** | `requests`, `bs4` (BeautifulSoup) |
-| **Hardware Simulators** | `microbit`, `arduino`, `robot` |
-| **Multimedia** | `music`, `soundfx` |
-| **Special & Educational** | `withcode` |
-
-> *Note: Modules like `p5`, `tkinter`, `matplotlib`, and `pgzrun` have been specially implemented, adapted, and enhanced for seamless browser-based execution.*
+- 🚀 **Десктопний застосунок Tauri**: інтерфейс — HTML/JS/CSS (CodeMirror, jQuery UI), бекенд — Rust.
+- 🐍 **Справжній CPython**: програми виконуються системним `python3` (або `YEPYTHON_PYTHON`), з повною стандартною бібліотекою та класичними pip-пакетами.
+- 🪟 **Рідні GUI-вікна ОС**: `tkinter`, `turtle`, `pygame`, `pgzrun`, `matplotlib.pyplot.show()` відкривають звичайні вікна операційної системи.
+- 💾 **Реальні файли**: файли проєкту записуються у робочу теку на диску; створені програмою файли після завершення синхронізуються назад у проєкт.
+- 🎬 **Режими виконання**: уся програма, покроково (`Shift+F5`, рухомий рядок + змінні), анімація рядків із затримкою, зупинка на точках зупинки (брейкпоінтах).
+- ⌨️ **REPL-консоль** у окремому тривалому процесі CPython (вирази друкують результат, як у справжньому REPL).
+- 📝 **Режим іспиту**: перевірка завдань (`?mode=exam`) виконується CPython-агентом — консольні, функційні та GUI (tkinter) тести, AST-вимоги до коду; формат `task.json` не змінився.
+- 🔗 **Проєкти `.yepp`** (zip-архіви), ланчери Base64/dpaste, історія відновлення коду, мови інтерфейсу (`?lang=`).
 
 ---
 
-## ⌨️ Essential Hotkeys
-
-| Action | Shortcut |
-| :--- | :--- |
-| **Run Program** | `F5` or `Ctrl` + `Enter` |
-| **Step-by-step Execution** | `Shift` + `F5` |
-| **Save Current File to PC** | `Ctrl` + `Alt` + `S` |
-| **Open Settings** | `Ctrl` + `O` |
-| **Code Completion / Hints** | `Ctrl` + `Space` |
-| **Find / Replace** | `Ctrl` + `F` / `Ctrl` + `H` |
-| **Increase / Decrease Indent** | `Ctrl` + `]` / `Ctrl` + `[` |
-| **Delete Current Line** | `Ctrl` + `D` |
-| **Undo / Redo** | `Ctrl` + `Z` / `Ctrl` + `Y` |
-
-*(Press `Ctrl` + `?` at any time to open or close the full hotkey reference guide.)*
-
----
-
-## 🏗 Architecture & Technologies
-
-- **Execution Core**: [Skulpt](https://skulpt.org/) (JavaScript implementation of Python 3.7+, licensed under MIT / PSFL v2).
-- **Code Editor**: [CodeMirror](https://codemirror.net/) (MIT License).
-- **Base Architecture**: The project was initiated based on the open-source code of [createwithcode](https://github.com/pddring/createwithcode) by Pete Dring.
-
----
-
-## 👥 Authors & Contribution
-
-The project is driven by the community and core developers:
-- **Pete Dring** (Author of the base `createwithcode` project)
-- **Michael Ebert, Nebojša Vasiljević, mohayonao** (Skulpt developers and community)
-- **Oleksandr Miziuk, Hryhorii Hromko** (Adaptation, enhancement of modules, and development of YePython)
-
-We warmly welcome contributions (Pull Requests), bug reports (Issues), and documentation improvements!
-
----
-
-## 📜 License
-
-This project is distributed under the **GNU General Public License v3.0 (GPL-3.0)**. 
-Third-party libraries used (NumPy, Pandas, Matplotlib, CodeMirror, etc.) retain their original open-source licenses (BSD, MIT, PSF), guaranteeing free use of the project for educational and non-commercial purposes.
-
----
-
-> 💡 **Pro Tip for Teachers**: You can host your own copy of YePython on any static hosting (e.g., GitHub Pages) and share it with students by appending `?load=<base64_or_link_to_code>` to the URL. This allows students to instantly open a pre-loaded task or template.
-
-<br>
-<br>
-<br>
-
----
-
-<br>
-<br>
-<br>
-
-# 🐍 ЄPython — програмувати просто!
-
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Python](https://img.shields.io/badge/Python-3.7+-blue.svg)](https://www.python.org/)
-[![Made in Ukraine](https://img.shields.io/badge/Made%20in-%F0%9F%87%BA%F0%9F%87%A6%20Ukraine-yellow)](https://yepython.github.io/)
-
-**ЄPython** — це безкоштовне онлайн-середовище для написання, запуску та налагодження коду на Python прямо у веббраузері. Проєкт створено для учнів, студентів та викладачів, щоб зробити вивчення програмування доступним, безпечним і зручним, без необхідності встановлювати будь-яке програмне забезпечення на комп'ютер.
-
-🔗 **Спробувати зараз:** [yepython.github.io](https://yepython.github.io/) *(вкажіть актуальне посилання на ваш проєкт)*
-
----
-
-## ✨ Ключові можливості
-
-- 🚀 **Працює у браузері**: Жодних встановлень, працює швидко навіть на старих або слабких комп'ютерах.
-- 🔒 **Приватність понад усе**: Код виконується локально у вашому браузері завдяки **Skulpt**. Ваші дані нікуди не відправляються і не збираються.
-- 💾 **Розумне сховище**: Автоматичне збереження копій коду в локальному сховищі браузера кожного разу, коли ви його запускаєте, з можливістю перегляду історії та відновлення попередніх версій.
-- 📂 **Віртуальна файлова система**: Повноцінна підтримка файлових операцій (`os`, `open`, `sqlite3` тощо) прямо в браузері, що імітує роботу реальної операційної системи.
-- 🎨 **Гнучке налаштування інтерфейсу**: 
-  - Теми редактора та консолі: День, Сутінки, Ніч.
-  - Налаштування розмірів шрифтів коду та тексту.
-  - Режим прозорого вікна виведення (щоб бачити свій код під результатами).
-- 🎬 **Режими виконання**: 
-  - Уся програма (миттєвий запуск).
-  - Покрокове виконання (`Shift + F5`).
-  - Анімація рядків із налаштовуваною затримкою для навчального розбору алгоритмів.
-- 🔗 **Зручний шерінг**: Діліться кодом через Base64-посилання (код вбудовано в URL, працює офлайн) або короткі посилання через `dpaste.com` (з вибором терміну дії: одна доба, один тиждень, один місяць, один рік). Код також можна завантажити з будь-якої адреси в інтернеті через параметр `?load=`.
-
----
-
-## 📦 Підтримувані бібліотеки "з коробки"
-
-ЄPython надає доступ до потужного набору бібліотек, які зазвичай доступні лише у повноцінних локальних середовищах:
+## 📦 Класичні бібліотеки «з коробки»
 
 | Категорія | Бібліотеки |
 | :--- | :--- |
-| **Наукові обчислення та Data Science** | `numpy`, `pandas`, `scipy`, `matplotlib` |
-| **Графіка, ігри та GUI** | `pygame`, `pgzrun`, `p5`, `turtle`, `tkinter`, `PIL`, `easygui`, `simplegraphics` |
-| **Робота з файлами та ОС** | `os`, `shutil`, `tempfile`, `csv`, `json`, `sqlite3`, `enum` |
-| **Мережа та веб** | `requests`, `bs4` (BeautifulSoup) |
-| **Апаратне забезпечення (симулятори)** | `microbit`, `arduino`, `robot` |
-| **Мультимедіа** | `music`, `soundfx` |
-| **Спеціальні та освітні** | `withcode` |
+| Стандартна бібліотека CPython | `tkinter`, `turtle`, `sqlite3`, `os`, `csv`, `json`, … |
+| Наукові обчислення та Data Science | `numpy`, `pandas`, `scipy`, `matplotlib` |
+| Графіка, ігри та GUI | `pygame`, `pgzero` (модуль `pgzrun`), `p5` (p5-python), `PIL` (Pillow), `easygui` |
+| Мережа та веб | `requests`, `bs4` (BeautifulSoup) |
 
-> *Примітка: Модулі `p5`, `tkinter`, `matplotlib`, `pgzrun` та інші були спеціально імплементовані, адаптовані та удосконалені для роботи в браузерному середовищі.*
+У застосунок уже вбудовано власний CPython (`src-tauri/resources/python/`) і офлайн-набір коліс (`src-tauri/resources/wheels/`): при першому запуску автоматично створюється venv у `~/.local/share/ua.pp.yepython.desktop/venv` і пакети встановлюються **без інтернету** (~1 хв). Системний python не потрібен (фолбек — якщо бандл відсутній; `YEPYTHON_PYTHON` перевизначає). Щоб перестворити середовище — видаліть теку `venv`.
+
+Встановлення pip-пакетів вручну:
+
+```bash
+pip install -r requirements.txt
+```
+
+або кнопкою **«Встановити відсутні бібліотеки»** у вікні «Середовище виконання» (набір зубчастого колеса в налаштуваннях) — там видно статус кожного модуля та версію CPython.
+
+> На Debian/Ubuntu для `tkinter`/`turtle` потрібен системний пакет `python3-tk`.
+
+### Що видалено (емулятори)
+
+Браузерні емулятори **повністю видалено** разом зі Skulpt:
+
+| Було (емулятор) | Стало (класика) |
+| :--- | :--- |
+| Skulpt (JS-Python) | CPython (підпроцес) |
+| JS-емуляції `numpy`/`pandas`/`matplotlib`/`scipy` | pip-пакеты `numpy`/`pandas`/`matplotlib`/`scipy` |
+| JS-рушій Tcl/Tk + DOM-`tkinter` | рідний `tkinter` (окремі вікна ОС) |
+| JS-`turtle`, `pygame`, `PIL`, `requests`, `bs4`, `easygui` | класичні пакети / stdlib |
+| `p5`, `processing` (canvas) | класичний `p5` (p5-python, pip); `processing` видалено |
+| `robot`, `microbit`, `arduino`, `music`, `soundfx` (симулятори) | видалено |
+| `withcode`, `simplegraphics` | видалено |
+| віртуальна ФС (jsfs/localStorage) | реальна файлова система |
 
 ---
 
-## ⌨️ Гарячі клавіші (найважливіші)
+## ⌨️ Гарячі клавіші
 
 | Дія | Комбінація клавіш |
 | :--- | :--- |
 | **Запустити програму** | `F5` або `Ctrl` + `Enter` |
 | **Покрокове виконання** | `Shift` + `F5` |
-| **Зберегти поточний файл на комп'ютер** | `Ctrl` + `Alt` + `S` |
-| **Відкрити налаштування** | `Ctrl` + `O` |
-| **Автодоповнення коду (підказки)** | `Ctrl` + `Space` |
+| **Зберегти поточний файл** | `Ctrl` + `Alt` + `S` |
+| **Налаштування** | `Ctrl` + `O` |
+| **Автодоповнення** | `Ctrl` + `Space` |
 | **Знайти / Замінити** | `Ctrl` + `F` / `Ctrl` + `H` |
-| **Збільшити / Зменшити відступ** | `Ctrl` + `]` / `Ctrl` + `[` |
-| **Видалити рядок під курсором** | `Ctrl` + `D` |
-| **Скасувати / Повторити зміну** | `Ctrl` + `Z` / `Ctrl` + `Y` |
+| **Відступи** | `Ctrl` + `]` / `Ctrl` + `[` |
 
-*(Натисніть `Ctrl` + `?` будь-коли, щоб відкрити або закрити повну довідку з гарячими клавішами.)*
+*(повна довідка — `Ctrl` + `?`)*
 
 ---
 
-## 🏗 Архітектура та технології
+## 🏗 Архітектура
 
-- **Ядро виконання**: [Skulpt](https://skulpt.org/) (JavaScript-реалізація Python 3.7+, ліцензія MIT / PSFL v2).
-- **Редактор коду**: [CodeMirror](https://codemirror.net/) (ліцензія MIT).
-- **Базова архітектура**: Проєкт започатковано на основі відкритого коду [createwithcode](https://github.com/pddring/createwithcode) (Pete Dring).
+```
+web/            фронтенд: index.html, lib/*.js (HTML/JS/CSS, без збірки)
+src-tauri/      бекенд Tauri (Rust)
+  runner.py     CPython-агент: run / repl / check (JSON-рядковий протокол)
+  gui_prelude.py GUI-прелюдія чекера іспиту (класичний tkinter)
+requirements.txt класичні pip-пакети
+```
+
+- **Запуск**: Rust-бекенд пише файли проєкту у тимчасову теку та запускає `runner.py` на знайденому CPython; stdout/stderr потоково йдуть у консоль IDE, `input()` — через форму у консолі, покрокові режими — через `sys.settrace`.
+- **REPL**: окремий тривалий процес `runner.py repl` із постійним простором імен.
+- **Іспит**: `runner.py check` виконує консольні/функційні/GUI-тести та AST-аналіз; порівняння результатів лишається у `web/lib/checker.js`.
+- **Безпека**: як і будь-який десктопний інтерпретатор, CPython виконує код з правами поточного користувача (пісочниці немає) — це класична поведінка локального Python.
+
+## 🔧 Збірка та запуск (розробка)
+
+Системні залежності Linux (Tauri): `webkit2gtk-4.1`, `gtk+-3.0`, `libayatana-appindicator3-dev`, `librsvg2-dev` + `python3` у PATH.
+
+```bash
+npm install            # @tauri-apps/cli (необов'язково, якщо є cargo-tauri)
+npm run dev            # tauri dev — застосунок із веб-фронтенду web/
+npm run build          # tauri build — .deb / AppImage
+# або без npm:
+cargo build --manifest-path src-tauri/Cargo.toml
+```
+
+Шлях до інтерпретатора можна перевизначити змінною середовища `YEPYTHON_PYTHON=/шлях/до/python3`.
 
 ---
 
-## 👥 Автори та внесок
+## 🚀 Релізи (GitHub Actions)
 
-Проєкт розвивається завдяки зусиллям спільноти та основних розробників:
-- **Pete Dring** (автор базового проєкту createwithcode)
-- **Michael Ebert, Nebojša Vasiljević, mohayonao** (розробники Skulpt та спільноти)
-- **Олександр Мізюк, Григорій Громко** (адаптація, удосконалення модулів та розвиток ЄPython)
+Файл `.github/workflows/release.yml` збирає релізи для **Ubuntu** (.deb/AppImage), **Windows** (.msi/.exe) і **macOS** (.dmg, arm64) при пуші тегу:
 
-Ми вітаємо внески (Pull Requests), повідомлення про помилки (Issues) та покращення документації!
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
 
----
+Перед складанням `scripts/prepare-bundle.py` готує платформний бандл інтерпретатора та офлайн-wheelhouse (на Linux використовується закомічений бандл). Збірки не підписані — на Windows/macOS можливі попередження SmartScreen/Gatekeeper.
+
+## 👥 Автори
+
+- **Олександр Мізюк, Григорій Громко** — ЄPython: адаптація середовища, модулі та розвиток проєкту.
+- Базова архітектура — відкритий проєкт [createwithcode](https://github.com/pddring/createwithcode) (Pete Dring).
 
 ## 📜 Ліцензія
 
-Цей проєкт поширюється на умовах ліцензії **GNU General Public License v3.0 (GPL-3.0)**. 
-Використані сторонні бібліотеки (NumPy, Pandas, Matplotlib, CodeMirror тощо) зберігають свої оригінальні відкриті ліцензії (BSD, MIT, PSF), що гарантує вільне використання проєкту в освітніх та некомерційних цілях.
+GNU GPL v3. Сторонні бібліотеки (CPython, CodeMirror, Tauri тощо) зберігають власні відкриті ліцензії (PSF, MIT, BSD).
 
 ---
 
-> 💡 **Порада для викладачів**: Ви можете розмістити власну копію ЄPython на будь-якому статичному хостингу (наприклад, GitHub Pages) і ділитися нею з учнями, додаючи до URL параметр `?load=<base64_або_посилання_на_код>`. Це дозволить учням миттєво відкривати готове завдання або шаблон без необхідності копіювати код вручну.
+# 🐍 YePython — Programming Made Simple! (Desktop)
+
+Free desktop programming environment (Tauri) for writing and running Python: the UI stays HTML/JS/CSS, but programs are executed by the real **CPython** interpreter — the Skulpt browser emulator and all library emulators were removed in favor of classic libraries.
+
+- **Execution**: CPython subprocess (`runner.py`), streamed stdout/stderr, `input()` prompts, step/anim/breakpoint tracing, REPL session.
+- **GUI programs** (`tkinter`, `turtle`, `pygame`, `matplotlib`) open native OS windows.
+- **Classic libraries**: stdlib + `numpy`, `pandas`, `scipy`, `matplotlib`, `Pillow`, `pygame`, `pgzrun`, `p5`, `easygui`, `requests`, `beautifulsoup4` — see `requirements.txt` or the “Runtime environment” dialog (install button).
+- **Removed emulators**: Skulpt, JS numpy/pandas/matplotlib/tkinter/pygame/…, `processing`, `robot`, `microbit`, `arduino`, `music`, `soundfx`, `withcode`, `simplegraphics`, virtual FS.
+
+Build: `npm install && npm run dev` / `npm run build` (Linux deps: webkit2gtk-4.1, gtk+3; `python3` in PATH or set `YEPYTHON_PYTHON`).
+
+License: GPL v3.

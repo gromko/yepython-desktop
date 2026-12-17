@@ -1,0 +1,1302 @@
+@keyframes flash {
+  from {
+    border: solid 1px #0a0;
+  }
+  to {
+    border: solid 1px #fff;
+  }
+}
+
+
+.box__file {
+  display: none;
+}
+
+.box.is-uploading .box__input {
+  visibility: hidden;
+}
+.box.is-uploading .box__uploading {
+  display: block;
+}
+
+.box.has-advanced-upload {
+  background-color: white;
+  outline: 2px dashed black;
+  padding: 2em;
+}
+
+.box.is-dragover {
+  background-color: grey;
+}
+
+.box.has-advanced-upload .box__dragndrop {
+  display: inline;
+}
+
+.txt_full {
+  width: 100%;
+}
+
+.ui-tabs-active {
+  color: #000 !important;
+  background-color: #ffff98;
+}
+
+.save_option {
+  display: inline-block !important;
+  margin: 1em;
+  padding: 1em;
+  border-radius: 10px;
+  vertical-align: top !important;
+  font-size: 0.7em !important;
+  text-align: center;
+}
+
+
+.disabled {
+  opacity: 0.5;
+}
+
+.codepreview {
+  display: inline-block;
+  border-radius: 10px;
+  font-size: 0.5em;
+  margin: 1em;
+  padding: 1em;
+  background-color: #ffff98;
+  transition: all 1s;
+  border: solid 1px #000;
+}
+.codepreview h2 {
+  text-align: center;
+}
+
+.codepreview:hover {
+  background-color: #98ff98;
+}
+
+.selected {
+  color: #090;
+  font-weight: bold;
+}
+
+html {
+  font-family: monospace;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#logo {
+  display: block;
+}
+
+.brackets {
+  color: #c8c8c8;
+}
+
+.randomChars {
+  color: #0a0;
+}
+
+#title {
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+}
+
+.holder {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 60px);
+}
+
+#editor {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  font-size: 12pt;
+  border-top: 1px solid #5b7fa6;
+  margin-top: -2px;
+}
+
+#footer {
+  position: fixed;
+  bottom: 0px;
+  right: 0px;
+  padding: 20px;
+  margin: 10px;
+  z-index: 1000;
+  background-color: rgba(200, 200, 200, 0.5);
+  border-radius: 10px;
+  transition: all 1s;
+}
+
+#footer:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.toolButton {
+  max-width: 50px;
+  max-height: 50px;
+  transition: all 1s;
+  border-radius: 10px;
+}
+
+.hiddenButton {
+  width: 0px;
+  opacity: 0;
+  padding: 0px;
+  margin: 0px;
+}
+
+.visibleButton {
+  width: 25px;
+  padding: 5px;
+  opacity: 1;
+}
+
+#hintBar {
+  position: fixed;
+  bottom: 0px;
+  left: 20px;
+  right: 20px;
+  width: 100%;
+  background-color: rgba(200, 200, 200, 0.5);
+  text-align: center;
+  z-index: 500;
+
+  font-size: 1em;
+  height: 1em;
+  padding: 3px;
+}
+
+/* --- Режим іспиту (?mode=exam) ---
+   Тло сторінки та панель кнопок Task / Test / Submit вгорі по центру.
+   !important потрібен, бо lib.js задає колір тла інлайн-стилем
+   залежно від обраної теми редактора (день/сутінки/ніч). */
+body.exam-mode {
+  background-color: rgb(255, 194, 198) !important;
+}
+
+#exam_toolbar {
+  display: none;
+}
+
+body.exam-mode #exam_toolbar {
+  display: flex;
+  position: fixed;
+  top: 8px;
+  left: 150px;
+  align-items: center;
+  gap: 12px;
+  background-color: rgb(255, 194, 198);
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+#exam_toolbar .exam-btn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+
+#exam_toolbar .exam-btn img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+#exam_toolbar .exam-btn:hover {
+  transform: scale(1.08);
+}
+
+#exam_toolbar .exam-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 480px) {
+  #exam_toolbar .exam-btn img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* --- Результат перевірки в режимі іспиту --- */
+#exam_check_dialog { font-family: monospace; font-size: 13px; white-space: pre-wrap; }
+#exam_check_dialog .chk-ok { color: #0a7a0a; }
+#exam_check_dialog .chk-err { color: #b00020; }
+#exam_check_dialog .chk-warn { color: #b36b00; }
+#exam_check_dialog .chk-dim { color: #777; }
+#exam_check_dialog .chk-head { color: #1a4fa0; font-weight: 600; }
+#recover {
+  width: 80%;
+}
+.recover_date {
+  background-color: #000;
+  margin: 10px;
+  padding: 10px;
+  font-size: 2em;
+  color: #f00;
+  border-radius: 5px;
+}
+#recover_time {
+  font-family: monospace;
+  border-radius: 5px;
+  margin: 30px 10px 10px 10px;
+  padding: 30px;
+  float: right;
+  width: 30%;
+  height: 140px;
+  border-style: solid;
+  border-color: #000;
+  border-width: 1px;
+  background-color: #fff;
+}
+#btn_recover {
+  margin: 30px 10px 10px 10px;
+  background-color: #1f9;
+}
+#recover_time_hours {
+  background-color: #000;
+  margin: 10px;
+  padding: 10px;
+  font-size: 2em;
+  color: #f00;
+  border-radius: 5px;
+}
+
+#recover_time_ampm {
+  background-color: #000;
+  margin: 10px;
+  padding: 10px;
+  color: #f00;
+  border-radius: 5px;
+}
+
+#recover_time_mins {
+  background-color: #000;
+  margin: 10px;
+  padding: 10px;
+  font-size: 2em;
+  color: #f00;
+  border-radius: 5px;
+}
+
+#dlg {
+  background-color: #000;
+  color: #ccc;
+  width: 80%;
+  /*font-size: 2em;*/
+}
+
+.tkinter table {
+  border-collapse: collapse;
+}
+
+.tkinter td {
+  border-width: 0px;
+  text-align: center;
+}
+
+.tkinter button {
+  margin-top: 1px;
+  vertical-align: middle;
+  background-color: #a9a9a9;
+}
+
+
+.btn_lineno {
+  font-size: small !important;
+}
+
+.tiny {
+  font-size: 0.4em;
+}
+
+.testing_table {
+  border-collapse: collapse;
+}
+
+#tests {
+  position: fixed;
+  z-index: 500;
+  top: 50px;
+  right: 0px;
+  padding: 10px;
+  background-color: #ffff98;
+  opacity: 0.5;
+  border-radius: 10px 0px 0px 10px;
+  border: solid #000;
+  font-size: 2em;
+  border-width: 2px 0px 2px 2px;
+}
+
+#tests:hover {
+  opacity: 1;
+}
+
+#button {
+  font-size: 12px;
+}
+
+.console_input {
+  color: #0a0;
+}
+
+#canvas {
+  background-color: #fff;
+}
+
+#canvasPlot {
+  background-color: #fff;
+}
+
+.error {
+  color: #f00;
+  padding: 5px;
+}
+
+/* Трасування помилки — у форматі CPython: переноси рядків мають зберегатися. */
+.error-traceback {
+  white-space: pre-wrap;
+  font-family: var(--code-font, Consolas, "DejaVu Sans Mono", monospace);
+  font-size: 1em;
+  line-height: 1.45;
+}
+
+.error-traceback .btn_lineno {
+  color: #00f;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.buttonPanel {
+  position: absolute;
+  top: -70px;
+  right: 0px;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 200, 0.5);
+}
+
+.hiddenButtonPanel {
+  display: none;
+}
+
+#consoleOut {
+  position: relative;
+  max-height: 80vh;
+  overflow-y: scroll;
+}
+
+#userDetails {
+  display: none;
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  background-color: rgba(200, 200, 200, 0.5);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 10px;
+  font-family: "Quicksand", sans-serif;
+}
+
+#btnToggleGlobals {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  color: #f00;
+  transition: all 1s;
+}
+
+#watch {
+  position: fixed;
+  top: 20vh;
+  max-height: 60vh;
+  overflow-y: auto;
+  right: 0px;
+  background-color: #fff;
+  color: #000;
+  padding: 10px;
+  /*font-size: 0.5em;*/
+  z-index: 2000;
+  border-radius: 10px 0px 0px 10px;
+  display: none;
+  min-width: 2em;
+  min-height: 2em;
+  max-width: 30%;
+  transition: all 1s;
+  border: solid 2px #000;
+}
+
+.breakpoints {
+  width: 0.8em;
+}
+
+#watch table {
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+#watch table,
+th,
+td {
+  border: 0px solid black;
+  word-wrap: break-word;
+}
+
+#watch tr,
+#watch td {
+  transition: all 0.5s;
+  background-color: #fff;
+}
+
+#watch th {
+  background-color: #ccc;
+}
+
+#watch td:hover {
+  background-color: #ff0;
+}
+
+.pass {
+  color: #0a0;
+}
+
+.fail {
+  color: #a00;
+}
+
+.testing_table {
+  color: #000;
+}
+.testing_table tr,
+.testing_table td {
+  transition: all 0.5s;
+  background-color: #fff;
+  padding: 1em;
+}
+
+.testing_table th {
+  background-color: #ccc;
+  padding: 5px;
+}
+
+.testing_table td:hover {
+  background-color: #ff0;
+}
+a.nounderline {
+  color: inherit;
+  text-decoration: none;
+}
+
+pre {
+  white-space: pre-wrap;
+}
+
+#file_tabs {
+  position: absolute;
+  top: -24px;
+  max-width: 100vw;
+}
+
+.file_tab {
+  background-color: rgba(232, 232, 232, 0.5);
+  border-radius: 6px 6px 0px 0px;
+  padding: 2px 6px 2px 6px;
+  border: 1px solid #5b7fa6;
+  display: inline;
+}
+
+.file_tab:hover {
+  background-color: #5b7fa6;
+}
+
+.file_tab_selected {
+  font-weight: bold;
+  background-color: #5b7fa6;
+  border: 1px solid #2d3e50;
+}
+.slider {
+  margin: 20px 50px 20px 50px;
+}
+
+.btn_file_settings {
+  width: 20px;
+  height: 20px;
+  position: relative;
+  margin-right: -12px;
+}
+
+.debug_expand {
+  height: 1em;
+}
+
+.CodeMirror {
+  height: 100%;
+  position: relative;
+}
+
+.CodeMirror-hints {
+  position: absolute;
+  z-index: 10;
+  overflow: hidden;
+  list-style: none;
+
+  margin: 0;
+  padding: 2px;
+
+  -webkit-box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+  border: 1px solid silver;
+
+  background: white;
+  font-size: 90%;
+  font-family: monospace;
+
+  max-height: 20em;
+  overflow-y: auto;
+}
+
+.CodeMirror-hint {
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 2px;
+  white-space: pre;
+  color: black;
+  cursor: pointer;
+}
+
+li.CodeMirror-hint-active {
+  background: #08f;
+  color: white;
+}
+
+.autocomplete-builtin {
+  color: green;
+}
+
+.autocomplete-var {
+  color: red;
+}
+
+.ui-widget-content a {
+  color: #333333;
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 1em;
+  padding: 0em 0.2em;
+}
+
+@media screen and (min-width: 500px) {
+  .toolButton:first-child {
+    width: 50px;
+  }
+
+  .visibleButton {
+    width: 50px;
+  }
+
+  #hintBar {
+    font-size: 2em;
+    height: 2em;
+  }
+}
+
+/* Мобільні: у розгорнутому вигляді панель #footer стає такою широкою, щоб
+   усі кнопки мали той самий розмір, що й у згорнутому (без стискання/переносу).
+   Якщо екран надто вузький — панель прокручується по горизонталі. */
+@media screen and (max-width: 499px) {
+  #footer {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 10px;
+    margin: 5px;
+    max-width: calc(100vw - 10px);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  #footer .toolButton {
+    flex: 0 0 auto;
+  }
+
+  #footer .visibleButton {
+    width: auto;
+    padding: 0;
+  }
+}
+
+/* Fix jQuery UI dialog close button sizing */
+.ui-dialog .ui-dialog-titlebar {
+  min-height: 2em;
+  padding: 0.3em 2.4em 0.3em 0.6em;
+  box-sizing: border-box;
+}
+.ui-dialog .ui-dialog-title {
+  float: left;
+  margin: 0.1em 0;
+  line-height: 1.6em;
+  width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-dialog .ui-dialog-titlebar-close {
+  position: absolute;
+  right: 0.4em;
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+}
+.ui-dialog .ui-dialog-titlebar-close .ui-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -8px 0 0 -8px;
+}
+
+@media print {
+  .ui-dialog {
+    display: none !important;
+  }
+  .adsbygoogle {
+    display: none !important;
+  }
+  .toolButton {
+    display: none !important;
+  }
+}
+
+#runtime_env .rt-info-block {
+  background: #f4f7fb;
+  border: 1px solid #ccd6e0;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  font-size: 0.97em;
+}
+#runtime_env .rt-info-block b {
+  color: #2c5282;
+}
+#runtime_env .rt-libs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  margin-top: 4px;
+}
+#runtime_env .rt-libs-table th {
+  background: #4a7fc1;
+  color: #fff;
+  padding: 6px 10px;
+  text-align: left;
+  border: 1px solid #3a6aa0;
+}
+#runtime_env .rt-libs-table td {
+  padding: 5px 10px;
+  border: 1px solid #d0dcea;
+  vertical-align: middle;
+}
+#runtime_env .rt-libs-table tr:nth-child(even) td {
+  background: #edf3fb;
+}
+#runtime_env .rt-libs-table tr:hover td {
+  background: #ddeaff;
+}
+#runtime_env .rt-section-title {
+  font-weight: bold;
+  color: #2c5282;
+  margin: 10px 0 6px;
+  font-size: 1em;
+  border-bottom: 2px solid #4a7fc1;
+  padding-bottom: 3px;
+}
+#runtime_env .rt-checkbox-cell {
+  text-align: center;
+}
+#runtime_env .rt-checkbox-cell input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+#runtime_env .rt-save-note {
+  font-size: 0.82em;
+  color: #666;
+  margin-top: 8px;
+  text-align: center;
+}
+#file_settings {
+  font-size: 0.95em;
+}
+#file_settings fieldset {
+  border: 3px solid #7a9bb5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+#file_settings fieldset legend {
+  font-weight: bold;
+  color: #2c5282;
+  padding: 0 6px;
+}
+#file_settings p {
+  margin: 0 0 10px 0;
+  color: #555;
+  font-size: 0.93em;
+}
+#file_settings label {
+  display: block;
+  margin-bottom: 6px;
+  color: #444;
+}
+#txt_file_name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 1.05em;
+  border: 2px solid #7a9bb5;
+  border-radius: 6px;
+  outline: none;
+}
+#txt_file_name:focus {
+  border-color: #4a7fc1;
+  box-shadow: 0 0 0 2px rgba(74, 127, 193, 0.25);
+}
+#fs_file_danger {
+  border-color: #c0392b;
+}
+#fs_file_danger legend {
+  color: #c0392b;
+}
+#fs_file_danger p {
+  color: #7b241c;
+}
+#project_settings {
+  font-size: 0.95em;
+}
+#project_settings fieldset {
+  border: 3px solid #7a9bb5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+#project_settings fieldset legend {
+  font-weight: bold;
+  color: #2c5282;
+  padding: 0 6px;
+}
+#project_settings p {
+  margin: 0 0 10px 0;
+  color: #555;
+  font-size: 0.93em;
+}
+#project_settings label {
+  display: block;
+  margin-bottom: 6px;
+  color: #444;
+}
+#txt_project_name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 1.05em;
+  border: 2px solid #7a9bb5;
+  border-radius: 6px;
+  outline: none;
+}
+#txt_project_name:focus {
+  border-color: #4a7fc1;
+  box-shadow: 0 0 0 2px rgba(74, 127, 193, 0.25);
+}
+#save_confirm {
+  font-size: 0.95em;
+}
+#save_confirm fieldset {
+  border: 3px solid #7a9bb5;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+#save_confirm fieldset legend {
+  font-weight: bold;
+  color: #2c5282;
+  padding: 0 6px;
+}
+#save_confirm label {
+  display: block;
+  margin-bottom: 6px;
+  color: #444;
+}
+#save_confirm_name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 1.05em;
+  border: 2px solid #7a9bb5;
+  border-radius: 6px;
+  outline: none;
+}
+#save_confirm_name:focus {
+  border-color: #4a7fc1;
+  box-shadow: 0 0 0 2px rgba(74, 127, 193, 0.25);
+}
+#recover {
+  font-size: 0.95em;
+}
+
+#recover fieldset {
+  border: 3px solid #7a9bb5;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+}
+#recover fieldset legend {
+  font-weight: bold;
+  font-size: 0.95em;
+  color: #2c5282;
+  padding: 0 6px;
+}
+
+/* Fieldset 1 — слайдер */
+#recover_slider_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+#slider_recover {
+  flex: 1;
+}
+#recover_datetime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.92em;
+  color: #444;
+}
+#recover_date_val {
+  font-weight: bold;
+  color: #2c5282;
+}
+#recover_time_hours,
+#recover_time_mins {
+  display: inline-block;
+  background: #2c5282;
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: bold;
+  font-size: 1.05em;
+}
+
+/* Fieldset 2 — превʼю коду */
+#recover_code_preview {
+  width: 100%;
+  height: 140px;
+  box-sizing: border-box;
+  font-family: monospace;
+  font-size: 0.88em;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  border: 1px solid #555;
+  border-radius: 6px;
+  padding: 8px;
+  resize: none;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+#fs_recover_restore {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#btn_recover {
+  align-self: flex-end;
+  padding: 6px 20px;
+  font-size: 1em;
+  background: #4a7fc1;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#btn_recover:hover {
+  filter: brightness(1.15);
+}
+
+/* Fieldset 3 — видалення */
+#fs_recover_clear p {
+  margin: 4px 0;
+}
+#btn_recover_clear {
+  margin-top: 8px;
+  padding: 6px 16px;
+  font-size: 1em;
+  background: #e53e3e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#btn_recover_clear:hover {
+  filter: brightness(1.15);
+}
+/* ── Save dialog: 4 fieldsets, full width, 2/3 viewport height ── */
+#save_grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 6px 4px;
+}
+
+#save_grid fieldset {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 2px solid #aaa;
+}
+
+/* ── Settings dialog: fieldsets ── */
+#settings fieldset {
+  border: 2px solid #7a9bb5;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+}
+
+/* ── Sliders: track ── */
+.ui-slider,
+.slider.ui-slider {
+  background: linear-gradient(to right, #5b7fa6, #8fa8c0) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  height: 4px !important;
+}
+
+/* ── Sliders: handle (повзунок) ── */
+.ui-slider .ui-slider-handle,
+.slider.ui-slider .ui-slider-handle {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: radial-gradient(
+    circle at 40% 35%,
+    #b8cbb8,
+    #6b8f71 55%,
+    #3d5c42
+  ) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+
+.ui-slider .ui-slider-handle:focus,
+.slider.ui-slider .ui-slider-handle:focus {
+  outline: 2px solid #5b7fa6 !important;
+  outline-offset: 2px !important;
+}
+
+/* ── Radio button groups: День/Сутінки/Ніч style ── */
+#radio_code_style,
+#radio_output_style,
+#radio_run_mode {
+  display: inline-flex;
+  border: 2px solid #7a9bb5;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+#radio_code_style input[type="radio"],
+#radio_output_style input[type="radio"],
+#radio_run_mode input[type="radio"] {
+  display: none;
+}
+
+#radio_code_style label,
+#radio_output_style label,
+#radio_run_mode label {
+  padding: 5px 14px;
+  cursor: pointer;
+  background: #e8eef4;
+  color: #3a5a6e;
+  font-size: 0.93em;
+  border-right: 1px solid #aac0d0;
+  transition: background 0.15s, color 0.15s;
+  user-select: none;
+}
+
+#radio_code_style label:last-child,
+#radio_output_style label:last-child,
+#radio_run_mode label:last-child {
+  border-right: none;
+}
+
+/* Крайні кнопки закруглені */
+#radio_code_style label:first-of-type,
+#radio_output_style label:first-of-type,
+#radio_run_mode label:first-of-type {
+  border-radius: 6px 0 0 6px;
+}
+
+#radio_code_style label:last-of-type,
+#radio_output_style label:last-of-type,
+#radio_run_mode label:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+#radio_code_style input[type="radio"]:checked + label,
+#radio_output_style input[type="radio"]:checked + label,
+#radio_run_mode input[type="radio"]:checked + label {
+  background: #5b7fa6;
+  color: #fff;
+  font-weight: bold;
+}
+
+#save_grid fieldset legend {
+  font-size: 0.95em;
+  padding: 0 6px;
+}
+
+.save_btn_area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  gap: 8px;
+  transition: filter 0.15s;
+  width: 100%;
+}
+
+.save_btn_area:hover {
+  filter: brightness(0.93);
+}
+
+.save_btn_area h2 {
+  margin: 6px 0 4px;
+  font-size: 1.5em;
+}
+
+.save_btn_area h3 {
+  margin: 4px 0 0;
+  font-size: 1.1em;
+  color: #444;
+}
+
+.save_btn_area p {
+  margin: 4px 0;
+  font-size: 1.15em;
+  color: #333;
+}
+
+.fs_icon {
+  width: auto;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.save_btn_text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#fs_load label {
+  display: flex;
+  width: 100%;
+}
+
+#fs_load .save_btn_area {
+  flex: 1;
+  width: 100%;
+}
+/* --- Адаптивність та вигляд вікна "Розпорядник файлів" --- */
+div.ui-dialog:has(#filemanager) .ui-dialog-content{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    height:100%;
+    min-height:0;
+}
+
+#filemanager,
+#filemanager #fm,
+#filemanager .fm-root{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    min-height:0;
+}
+
+#filemanager .fm-list-frame{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+}
+dialog#filemanager:not([open]) {
+    display: none !important;
+}
+div.ui-dialog:has(#filemanager) {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow:
+        0 8px 24px rgba(0,0,0,.25),
+        0 20px 60px rgba(0,0,0,.35);
+}
+
+/* --- Модальне вікно "Клавіатурні скорочення" --- */
+div.ui-dialog:has(#shortcuts_help) {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    margin: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 90vw !important;
+    max-height: 85vh !important;
+    min-width: 280px;
+    box-sizing: border-box;
+}
+div.ui-dialog:has(#shortcuts_help) .ui-dialog-content {
+    width: auto !important;
+    height: auto !important;
+    max-height: calc(85vh - 60px) !important;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+#shortcuts_help {
+    width: 100% !important;
+    max-width: 640px;
+    box-sizing: border-box;
+}
+#shortcuts_help .sc-section-title {
+    font-weight: bold;
+    color: #2c5282;
+    margin: 14px 0 6px;
+    font-size: 1em;
+    border-bottom: 2px solid #4a7fc1;
+    padding-bottom: 3px;
+}
+#shortcuts_help .sc-section-title:first-of-type {
+    margin-top: 0;
+}
+#shortcuts_help table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93em;
+    table-layout: fixed;
+}
+#shortcuts_help td {
+    padding: 6px 10px;
+    border: 1px solid #d0dcea;
+    vertical-align: middle;
+    word-break: break-word;
+}
+#shortcuts_help td:first-child {
+    white-space: normal;
+    width: 190px;
+    background: #f4f7fb;
+}
+#shortcuts_help tr:nth-child(even) td {
+    background: #edf3fb;
+}
+#shortcuts_help tr:nth-child(even) td:first-child {
+    background: #e3ecf7;
+}
+#shortcuts_help tr:hover td {
+    background: #ddeaff;
+}
+#shortcuts_help kbd.key {
+    display: inline-block;
+    font-family: inherit;
+    font-size: 0.92em;
+    font-weight: bold;
+    color: #2c5282;
+    background: linear-gradient(#fff, #e7edf5);
+    border: 1px solid #a9bcd4;
+    border-bottom: 2px solid #8ea3c0;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin: 2px 0;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+    line-height: 1.3;
+}
+#shortcuts_help .key-sep {
+    display: inline-block;
+    margin: 0 3px;
+    color: #7a8ba3;
+    font-weight: bold;
+}
+
+
+/* --- Єдиний вигляд усіх діалогів: тонка рамка та закруглені кути ---
+   (Консоль, Налаштування, Файли, Файловий менеджер, p5 тощо).
+   overflow:hidden не використовуємо — він обрізав би ручки зміни розміру,
+   тому кути закруглюємо окремо для заголовка та вмісту. */
+.ui-dialog,
+div.ui-dialog:has(#filemanager),
+div.ui-dialog:has(#shortcuts_help) {
+  border: 1px solid #888 !important;
+  border-radius: 8px !important;
+  padding: 0 !important;
+}
+.ui-dialog .ui-dialog-titlebar {
+  border: none;
+  border-radius: 7px 7px 0 0;
+  margin: 0;
+}
+.ui-dialog .ui-dialog-content {
+  border-radius: 0 0 7px 7px;
+}
+
+/* --- ЄPython desktop: виконання CPython --- */
+.py-current-line { background: rgba(255, 235, 59, 0.35) !important; }
+.py-stderr { color: #e06c75; }
+.console_input { color: #388e3c; font-weight: bold; }
+.rt-removed-note { font-size: 0.83em; margin-top: 8px; }

@@ -1,0 +1,15 @@
+{
+  "name": "yepython-desktop",
+  "private": true,
+  "version": "0.2.0",
+  "description": "ЄPython — десктопне середовище програмування (Tauri + CPython)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "serve:web": "python3 -m http.server 1430 --directory web"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

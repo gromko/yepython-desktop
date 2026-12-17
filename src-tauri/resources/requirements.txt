@@ -1,0 +1,17 @@
+# Класичні Python-бібліотеки для ЄPython desktop (CPython).
+# Встановлення:  pip install -r requirements.txt
+# Або кнопкою «Встановити відсутні» у вікні «Середовище виконання».
+# tkinter / turtle / sqlite3 / csv / json / os входять до стандартної
+# бібліотеки CPython (на Debian/Ubuntu для tkinter і turtle потрібен
+# системний пакет python3-tk).
+numpy
+pandas
+matplotlib
+Pillow
+pygame
+pgzero
+requests
+beautifulsoup4
+scipy
+easygui
+p5-python

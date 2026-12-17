@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Prepare the bundled CPython + offline wheelhouse for the current platform.
+
+Used by GitHub Actions (.github/workflows/release.yml) before building.
+On Linux the committed bundle (Debian CPython copy + wheels, incl. the
+locally built pycairo wheel) is already correct, so we only verify it.
+On Windows/macOS we fetch a python-build-standalone CPython 3.11 and
+download platform wheels; p5-python is excluded there because pycairo
+has no wheels and would need native cairo headers (it stays available
+via the in-app online pip install button).
+"""
+
+import json
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "src-tauri" / "resources"
+PYDIR = RES / "python"
+WHEELS = RES / "wheels"
+REQ = RES / "requirements.txt"
+
+BASE_PACKAGES = [
+    "numpy", "pandas", "matplotlib", "Pillow", "pygame", "pgzero",
+    "requests", "beautifulsoup4", "scipy", "easygui",
+]
+
+
+def log(msg):
+    print(f"[prepare-bundle] {msg}", flush=True)
+
+
+def run(cmd):
+    log("$ " + " ".join(str(c) for c in cmd))
+    subprocess.run(cmd, check=True)
+
+
+def pip_download(packages, no_deps=False):
+    cmd = [
+        sys.executable, "-m", "pip", "download",
+        "--only-binary=:all:", "-d", str(WHEELS),
+    ]
+    if no_deps:
+        cmd.append("--no-deps")
+    cmd += packages
+    run(cmd)
+
+
+def pbs_asset():
+    system = platform.system()
+    machine = platform.machine().lower()
+    if system == "Linux":
+        suffix = "-x86_64-unknown-linux-gnu-install_only.tar.gz"
+    elif system == "Darwin":
+        arch = "arm64" if machine in ("arm64", "aarch64") else "x86_64"
+        suffix = f"-{arch}-apple-darwin-install_only.tar.gz"
+    elif system == "Windows":
+        suffix = "-x86_64-pc-windows-msvc-install_only.zip"
+    else:
+        raise RuntimeError(f"unsupported platform: {system} {machine}")
+    req = urllib.request.Request(
+        "https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest",
+        headers={"User-Agent": "yepython-ci"},
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.load(resp)
+    for asset in data.get("assets", []):
+        name = asset["name"]
+        if name.startswith("cpython-3.11") and name.endswith(suffix):
+            return asset["browser_download_url"], name
+    raise RuntimeError(f"no CPython 3.11 asset for suffix {suffix}")
+
+
+def fetch_pbs():
+    url, name = pbs_asset()
+    log(f"downloading {name} from {url}")
+    tmp = RES / name
+    urllib.request.urlretrieve(url, tmp)
+    if PYDIR.exists():
+        shutil.rmtree(PYDIR)
+    if name.endswith(".tar.gz"):
+        with tarfile.open(tmp, "r:gz") as tf:
+            tf.extractall(RES)
+    else:
+        with zipfile.ZipFile(tmp) as zf:
+            zf.extractall(RES)
+    tmp.unlink(missing_ok=True)
+    exe = PYDIR / ("Scripts/python.exe" if platform.system() == "Windows" else "bin/python3")
+    if not exe.exists():
+        exe = PYDIR / "bin/python3.11"
+    out = subprocess.run([str(exe), "-c", "import sys; print(sys.version)"], capture_output=True, text=True)
+    log(f"bundled python: {out.stdout.strip()} {out.stderr.strip()}")
+    tk = subprocess.run([str(exe), "-c", "import tkinter; print('tkinter ok')"], capture_output=True, text=True)
+    log(f"tkinter check: {(tk.stdout or tk.stderr).strip()[:200]}")
+
+
+def prepare_linux():
+    exe = PYDIR / "bin" / "python3.11"
+    if not exe.exists():
+        raise RuntimeError("committed Linux python bundle missing")
+    out = subprocess.run([str(exe), "-c", "import tkinter,sys; print(sys.version.split()[0], 'tkinter ok')"],
+                         capture_output=True, text=True)
+    log(f"linux bundle: {out.stdout.strip()} {out.stderr.strip()}")
+    wheels = list(WHEELS.glob("*.whl")) if WHEELS.exists() else []
+    if not any(w.name.startswith("pycairo-") and w.suffix == ".whl" for w in wheels):
+        raise RuntimeError("built pycairo wheel missing in wheelhouse (see README)")
+    log(f"linux wheelhouse kept as committed ({len(wheels)} wheels)")
+
+
+def prepare_other():
+    fetch_pbs()
+    if WHEELS.exists():
+        shutil.rmtree(WHEELS)
+    WHEELS.mkdir(parents=True)
+    pip_download(BASE_PACKAGES + ["pip", "setuptools", "wheel"])
+    pip_download(["p5-python", "PyOpenGL"], no_deps=True)
+    # pycairo has no wheels -> p5-python cannot install offline here; drop it
+    # from the bundled requirements (still available via online pip button).
+    lines = REQ.read_text(encoding="utf-8").splitlines() if REQ.exists() else []
+    kept = [ln for ln in lines if ln.strip() != "p5-python"]
+    REQ.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    log("offline requirements adjusted for this platform (p5-python excluded)")
+
+
+def main():
+    system = platform.system()
+    log(f"platform: {system} {platform.machine()}")
+    if system == "Linux":
+        prepare_linux()
+    else:
+        prepare_other()
+    log("done")
+
+
+if __name__ == "__main__":
+    main()
