@@ -62,7 +62,7 @@ def pbs_asset():
         arch = "arm64" if machine in ("arm64", "aarch64") else "x86_64"
         suffix = f"-{arch}-apple-darwin-install_only.tar.gz"
     elif system == "Windows":
-        suffix = "-x86_64-pc-windows-msvc-install_only.zip"
+        suffix = "-x86_64-pc-windows-msvc-install_only.tar.gz"
     else:
         raise RuntimeError(f"unsupported platform: {system} {machine}")
     import time
