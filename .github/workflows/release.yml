@@ -9,6 +9,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег релізу (напр. v0.2.0) — створиться на сервері GitHub"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -53,8 +59,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "ЄPython ${{ github.ref_name }}"
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: "ЄPython ${{ github.event.inputs.tag || github.ref_name }}"
           releaseBody: |
             Десктопний ЄPython (Tauri + CPython, офлайн-середовище у venv).
 
