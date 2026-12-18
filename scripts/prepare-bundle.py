@@ -11,6 +11,7 @@ via the in-app online pip install button).
 """
 
 import json
+import os
 import platform
 import re
 import shutil
@@ -124,9 +125,16 @@ def prepare_linux():
     exe = PYDIR / "bin" / "python3.11"
     if not exe.exists():
         raise RuntimeError("committed Linux python bundle missing")
+    env = os.environ.copy()
+    env["LD_LIBRARY_PATH"] = str(PYDIR / "lib")
+    # Tcl/Tk 9 data is bundled; no system Tcl/Tk or libBLT needed.
+    env["TCL_LIBRARY"] = str(PYDIR / "lib" / "tcl9.0")
+    env["TK_LIBRARY"] = str(PYDIR / "lib" / "tk9.0")
     out = subprocess.run([str(exe), "-c", "import tkinter,sys; print(sys.version.split()[0], 'tkinter ok')"],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, env=env)
     log(f"linux bundle: {out.stdout.strip()} {out.stderr.strip()}")
+    if out.returncode != 0:
+        raise RuntimeError("bundled tkinter is broken")
     wheels = list(WHEELS.glob("*.whl")) if WHEELS.exists() else []
     if not any(w.name.startswith("pycairo-") and w.suffix == ".whl" for w in wheels):
         raise RuntimeError("built pycairo wheel missing in wheelhouse (see README)")

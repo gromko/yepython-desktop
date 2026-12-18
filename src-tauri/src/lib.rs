@@ -114,6 +114,16 @@ fn python_command(py: &PathBuf, ld_lib: Option<&PathBuf>) -> Command {
     let mut cmd = Command::new(py);
     if let Some(ld) = ld_lib {
         cmd.env("LD_LIBRARY_PATH", ld_env_value(ld));
+        // Bundled Tcl/Tk 9 data lives next to libtcl9.0.so. Setting these keeps
+        // tkinter working without relying on system Tcl/Tk (or libBLT).
+        let tcl = ld.join("tcl9.0");
+        let tk = ld.join("tk9.0");
+        if tcl.is_dir() {
+            cmd.env("TCL_LIBRARY", tcl);
+        }
+        if tk.is_dir() {
+            cmd.env("TK_LIBRARY", tk);
+        }
     }
     cmd
 }
