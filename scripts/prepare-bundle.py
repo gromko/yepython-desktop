@@ -121,6 +121,54 @@ def fetch_pbs():
     log(f"tkinter check: {(tk.stdout or tk.stderr).strip()[:200]}")
 
 
+# soname -> apt-пакет (Ubuntu 24.04), для підказок у логах CI
+APT_HINTS = {
+    "libblas.so.3": "libblas3",
+    "liblapack.so.3": "liblapack3",
+    "libgfortran.so.5": "libgfortran5",
+    "libopenblas.so.0": "libopenblas0",
+    "libjack.so.0": "libjack-jackd2-0",
+    "libportaudio.so.2": "libportaudio2",
+    "libsndfile.so.1": "libsndfile1",
+    "libasound.so.2": "libasound2t64",
+    "libtk8.6.so": "libtk8.6",
+    "libtcl8.6.so": "libtcl8.6",
+}
+
+
+def check_linux_libs(env):
+    """Знайти ELF-файли в бандлі, чиї залежності не резолвляться (ldd).
+
+    linuxdeploy падає з 'Could not find dependency: ...' саме на таких.
+    Тут лише повідомляємо (з підказкою apt-пакета), щоб побачити ВСІ
+    проблеми за один прогін, а не по одній на кожен запуск CI.
+    """
+    missing = {}
+    for path in PYDIR.rglob("*"):
+        try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            with open(path, "rb") as fh:
+                if fh.read(4) != b"\x7fELF":
+                    continue
+        except OSError:
+            continue
+        res = subprocess.run(["ldd", str(path)], capture_output=True, text=True, env=env)
+        for line in res.stdout.splitlines():
+            if "not found" in line:
+                lib = line.split("=>")[0].strip()
+                missing.setdefault(lib, []).append(str(path.relative_to(ROOT)))
+    if not missing:
+        log("ldd check: all shared libraries of the Linux bundle resolve")
+        return
+    log("ldd check: UNRESOLVED shared libraries (linuxdeploy will fail on these):")
+    for lib, users in sorted(missing.items()):
+        hint = APT_HINTS.get(lib, "?")
+        log(f"  {lib}  (apt: {hint}) <- {users[0]}" + (f" (+{len(users) - 1} more)" if len(users) > 1 else ""))
+    log("add the apt packages to 'Install Linux dependencies' in release.yml, "
+        "or remove the offending files from the bundle")
+
+
 def prepare_linux():
     exe = PYDIR / "bin" / "python3.11"
     if not exe.exists():
@@ -139,6 +187,7 @@ def prepare_linux():
     if not any(w.name.startswith("pycairo-") and w.suffix == ".whl" for w in wheels):
         raise RuntimeError("built pycairo wheel missing in wheelhouse (see README)")
     log(f"linux wheelhouse kept as committed ({len(wheels)} wheels)")
+    check_linux_libs(env)
 
 
 def prepare_other():
