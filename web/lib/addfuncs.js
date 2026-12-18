@@ -2,9 +2,9 @@
 (function () {
     // Класичні бібліотеки CPython: стандартні (pip = null) та pip-пакети,
     // що встановлюються кнопкою у вікні «Середовище виконання».
-    // Браузерні емулятори (robot, microbit, arduino, processing, music,
-    // soundfx, withcode, simplegraphics, JS-версії numpy/pandas тощо)
-    // видалено: замість них — класичні пакети CPython.
+    // Браузерні емулятори (microbit, arduino, processing, music, soundfx,
+    // withcode, simplegraphics, JS-версії numpy/pandas тощо) видалено.
+    // robot — не емулятор: модуль CPython керує реальною JS-моделлю світу.
     var RT_LIBS = [
         { name: 'tkinter',    pip: null,            descKey: 'rt_lib_desc_tkinter' },
         { name: 'turtle',     pip: null,            descKey: 'rt_lib_desc_turtle' },
@@ -20,7 +20,9 @@
         { name: 'requests',   pip: 'requests',      descKey: 'rt_lib_desc_requests' },
         { name: 'bs4',        pip: 'beautifulsoup4', descKey: 'rt_lib_desc_bs4' },
         { name: 'easygui',    pip: 'easygui',       descKey: 'rt_lib_desc_easygui' },
-        { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' }
+        { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' },
+        // robot постачається з рушієм (src-tauri/robot.py), pip не потрібен
+        { name: 'robot',      pip: null,            descKey: 'rt_lib_desc_robot', bundled: true }
     ];
 
     var lastInfo = null;
@@ -76,6 +78,10 @@
                 tdStatus.textContent = '—';
             } else if (mod && mod.installed) {
                 tdStatus.textContent = '✓' + (mod.version ? ' ' + mod.version : '');
+                tdStatus.style.color = '#2e9e44';
+                tdStatus.title = tr('rt_lib_installed');
+            } else if (lib.bundled) {
+                tdStatus.textContent = '✓ bundled';
                 tdStatus.style.color = '#2e9e44';
                 tdStatus.title = tr('rt_lib_installed');
             } else {

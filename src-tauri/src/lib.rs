@@ -21,6 +21,7 @@ use tauri::Emitter;
 use tauri::Manager;
 
 const RUNNER_PY: &str = include_str!("../runner.py");
+const ROBOT_PY: &str = include_str!("../robot.py");
 const GUI_PRELUDE: &str = include_str!("../gui_prelude.py");
 
 const PROBE_SCRIPT: &str = r#"
@@ -590,6 +591,41 @@ fn python_stdin(app: tauri::AppHandle, text: String) -> Result<bool, String> {
 }
 
 #[tauri::command]
+fn python_robot_reply(
+    app: tauri::AppHandle,
+    id: u64,
+    ok: bool,
+    value: Option<Value>,
+    kind: Option<String>,
+    message: Option<String>,
+) -> Result<bool, String> {
+    let value = json!({
+        "t": "robot_reply",
+        "id": id,
+        "ok": ok,
+        "value": value,
+        "kind": kind,
+        "message": message,
+    });
+    let inner = app.state::<Arc<Inner>>().inner().clone();
+    if let Ok(guard) = inner.run.lock() {
+        if let Some(handle) = guard.as_ref() {
+            if !handle.finished.load(Ordering::SeqCst) {
+                return write_line(&handle.stdin, &value).map(|_| true);
+            }
+        }
+    }
+    if let Ok(guard) = inner.repl.lock() {
+        if let Some(handle) = guard.as_ref() {
+            if !handle.finished.load(Ordering::SeqCst) {
+                return write_line(&handle.stdin, &value).map(|_| true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+#[tauri::command]
 fn python_continue(app: tauri::AppHandle) -> Result<bool, String> {
     let inner = app.state::<Arc<Inner>>().inner().clone();
     if let Ok(guard) = inner.run.lock() {
@@ -1114,17 +1150,24 @@ fn find_python() -> Option<PathBuf> {
     None
 }
 
+fn write_if_changed(path: &PathBuf, content: &str) {
+    let needs_write = match std::fs::read_to_string(path) {
+        Ok(existing) => existing != content,
+        Err(_) => true,
+    };
+    if needs_write {
+        let _ = std::fs::write(path, content);
+    }
+}
+
 fn prepare_runner() -> PathBuf {
     let dir = std::env::temp_dir().join("yepython-runner");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("runner.py");
-    let needs_write = match std::fs::read_to_string(&path) {
-        Ok(existing) => existing != RUNNER_PY,
-        Err(_) => true,
-    };
-    if needs_write {
-        let _ = std::fs::write(&path, RUNNER_PY);
-    }
+    // robot.py живе поруч із runner.py: Python додає каталог скрипта в
+    // sys.path, тому `import robot` у програмі знаходить саме цей модуль.
+    write_if_changed(&path, RUNNER_PY);
+    write_if_changed(&dir.join("robot.py"), ROBOT_PY);
     path
 }
 
@@ -1163,6 +1206,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             run_python,
             python_stdin,
+            python_robot_reply,
             python_continue,
             stop_python,
             repl_eval,

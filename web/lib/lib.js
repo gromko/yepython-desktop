@@ -919,6 +919,8 @@ var PythonIDE = {
                 }
             } else if(evt.t === 'stdin_wait') {
                 PythonIDE.showProgramInput();
+            } else if(evt.t === 'robot_cmd') {
+                if(window.RobotBridge) RobotBridge.handle(evt);
             } else if(evt.t === 'line') {
                 PythonIDE.onLineEvent(evt);
             }
@@ -1200,6 +1202,7 @@ var PythonIDE = {
         if(window.PyBridge && PyBridge.available()) {
             PyBridge.stopRun().catch(function() {});
         }
+        if(window.RobotBridge) RobotBridge.stop();
         PythonIDE.stepPaused = false;
         PythonIDE.showHint(selectedLang !== 'uk' ? "Stopping program..." : "Зупинення програми...");
     },

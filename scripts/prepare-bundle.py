@@ -175,6 +175,36 @@ def check_linux_libs(env):
         "or remove the offending files from the bundle")
 
 
+MAX_GLIBC = (2, 35)  # glibc ubuntu-22.04; AppImage не запуститься на системах зі старішою
+
+
+def check_glibc():
+    """Попередити, якщо закомічений Python-бандл вимагає новішого glibc, ніж MAX_GLIBC."""
+    worst, worst_file = (0, 0), None
+    for path in PYDIR.rglob("*"):
+        try:
+            if path.is_symlink() or not path.is_file():
+                continue
+            with open(path, "rb") as fh:
+                if fh.read(4) != b"\x7fELF":
+                    continue
+        except OSError:
+            continue
+        res = subprocess.run(["objdump", "-T", str(path)], capture_output=True, text=True)
+        for m in re.finditer(r"GLIBC_(\d+)\.(\d+)", res.stdout):
+            ver = (int(m.group(1)), int(m.group(2)))
+            if ver > worst:
+                worst, worst_file = ver, path
+    if worst_file is None:
+        log("glibc check: no versioned glibc symbols found")
+    elif worst > MAX_GLIBC:
+        log(f"WARNING: bundle needs glibc {worst[0]}.{worst[1]} ({worst_file.relative_to(ROOT)}), "
+            f"newer than {MAX_GLIBC[0]}.{MAX_GLIBC[1]}: the AppImage will not run on older distros. "
+            "Rebuild the committed Python bundle on an older system (e.g. Debian 12 / Ubuntu 22.04).")
+    else:
+        log(f"glibc check: bundle needs at most glibc {worst[0]}.{worst[1]} (ok)")
+
+
 def prepare_linux():
     exe = PYDIR / "bin" / "python3.11"
     if not exe.exists():
@@ -194,6 +224,7 @@ def prepare_linux():
         raise RuntimeError("built pycairo wheel missing in wheelhouse (see README)")
     log(f"linux wheelhouse kept as committed ({len(wheels)} wheels)")
     check_linux_libs(env)
+    check_glibc()
 
 
 def prepare_other():
