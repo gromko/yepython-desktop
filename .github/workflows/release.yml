@@ -57,7 +57,7 @@ jobs:
             librsvg2-dev patchelf libssl-dev libfuse2t64 \
             tk8.6-blt2.5 libjack-jackd2-0 \
             libblas3 liblapack3 libgfortran5 \
-            libnsl2 libgdbm6t64 libgdbm-compat4t64 libreadline8t64 libmpdec3 libsqlite3-0
+            libnsl2 libgdbm6t64 libgdbm-compat4t64 libreadline8t64 libsqlite3-0
 
       - name: Prepare bundled Python + offline wheels
         run: python scripts/prepare-bundle.py

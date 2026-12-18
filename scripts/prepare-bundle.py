@@ -131,7 +131,6 @@ APT_HINTS = {
     "libgdbm.so.6": "libgdbm6t64",
     "libgdbm_compat.so.4": "libgdbm-compat4t64",
     "libreadline.so.8": "libreadline8t64",
-    "libmpdec.so.3": "libmpdec3",
     "libsqlite3.so.0": "libsqlite3-0",
     "libtirpc.so.3": "libtirpc3t64",
     "libjack.so.0": "libjack-jackd2-0",
