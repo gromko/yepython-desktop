@@ -59,7 +59,7 @@ def pbs_asset():
     if system == "Linux":
         suffix = "-x86_64-unknown-linux-gnu-install_only.tar.gz"
     elif system == "Darwin":
-        arch = "arm64" if machine in ("arm64", "aarch64") else "x86_64"
+        arch = "aarch64" if machine in ("arm64", "aarch64") else "x86_64"
         suffix = f"-{arch}-apple-darwin-install_only.tar.gz"
     elif system == "Windows":
         suffix = "-x86_64-pc-windows-msvc-install_only.tar.gz"
@@ -79,6 +79,7 @@ def pbs_asset():
                 name = asset["name"]
                 if name.startswith("cpython-3.11") and name.endswith(suffix):
                     return asset["browser_download_url"], name
+            last_err = f"no matching asset for suffix {suffix}"
             break
         except Exception as e:  # rate limit / network — retry, then pinned fallback
             last_err = e
