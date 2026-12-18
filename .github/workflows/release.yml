@@ -61,6 +61,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # linuxdeploy*.AppImage потребує FUSE; на CI його нема, тому запускаємо через extract-and-run
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
           releaseName: "ЄPython ${{ github.event.inputs.tag || github.ref_name }}"
