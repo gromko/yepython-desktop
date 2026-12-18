@@ -113,6 +113,18 @@ fn ld_env_value(ld: &PathBuf) -> String {
 
 fn python_command(py: &PathBuf, ld_lib: Option<&PathBuf>) -> Command {
     let mut cmd = Command::new(py);
+    // AppImageKit's AppRun exports PYTHONHOME=$APPDIR/usr/ and
+    // PYTHONPATH=$APPDIR/usr/share/pyshared/:%PATH%. Those variables break
+    // both our bundled interpreter and any venv/system Python launched from
+    // inside the AppImage ("No module named 'encodings'"). Drop them for all
+    // Python children; create_venv_offline() sets PYTHONHOME explicitly when
+    // it actually needs it. Set YEPYTHON_KEEP_PYTHON_ENV=1 to opt out.
+    if std::env::var_os("YEPYTHON_KEEP_PYTHON_ENV").is_none() {
+        cmd.env_remove("PYTHONHOME")
+            .env_remove("PYTHONPATH")
+            .env_remove("PYTHONEXECUTABLE")
+            .env_remove("PYTHONSTARTUP");
+    }
     if let Some(ld) = ld_lib {
         cmd.env("LD_LIBRARY_PATH", ld_env_value(ld));
         // Bundled Tcl/Tk 9 data lives next to libtcl9.0.so. Setting these keeps
@@ -1136,7 +1148,7 @@ fn find_python() -> Option<PathBuf> {
         if !is_executable(&candidate) {
             continue;
         }
-        let ok = Command::new(&candidate)
+        let ok = python_command(&candidate, None)
             .arg("--version")
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
