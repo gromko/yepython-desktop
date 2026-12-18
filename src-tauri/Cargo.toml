@@ -1,8 +1,8 @@
 [package]
 name = "yepython-desktop"
 version = "0.2.0"
-description = "ЄPython — десктопне середовище програмування (Tauri + CPython)"
-authors = ["Олександр Мізюк", "Григорій Громко"]
+description = "Yepython desktop Python learning IDE (Tauri + CPython)"
+authors = ["Oleksandr Miziuk", "Hryhorii Hromko"]
 edition = "2021"
 
 [lib]

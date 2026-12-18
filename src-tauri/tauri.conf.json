@@ -35,8 +35,8 @@
       "icons/icon.icns"
     ],
     "category": "Education",
-    "shortDescription": "Середовище програмування Python для навчання",
-    "longDescription": "ЄPython — десктопний застосунок для написання та виконання програм мовою Python (CPython) з класичними бібліотеками.",
+    "shortDescription": "Python learning IDE (CPython + Tauri)",
+    "longDescription": "Yepython is a desktop app for writing and running Python programs using real CPython and classic libraries.",
     "resources": [
       "resources/python",
       "resources/wheels",
