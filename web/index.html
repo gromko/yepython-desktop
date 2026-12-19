@@ -235,10 +235,11 @@
       }
       #file_sidebar {
           position: absolute;
-          top: -7px;
+          top: 31px;
           left: 0;
+          bottom: 0;
           width: var(--file-sidebar-width);
-          height: 100%;
+          height: auto;
           background: var(--ide-sidebar-bg);
           color: var(--ide-text);
           border-right: 1px solid var(--ide-border);
@@ -449,11 +450,6 @@
     <script src="./lib/vendor/qrcode.min.js"></script>
     <!-- Міст до бекенду Tauri/CPython (виконання програм) -->
     <script src="./lib/python-bridge.js"></script>
-    <!-- Robot: CPython-міст до JS-моделі світу (замість старого Skulpt-модуля) -->
-    <script src="./lib/robot/world.js"></script>
-    <script src="./lib/robot/render.js"></script>
-    <script src="./lib/robot/robot-ui.js"></script>
-    <script src="./lib/robot/robot-bridge.js"></script>
     <!-- Arduino / micro:bit: емулятори, керовані з CPython через міст -->
     <script src="./lib/arduino/arduino-bridge.js"></script>
     <script src="./lib/microbit/microbit-bridge.js"></script>

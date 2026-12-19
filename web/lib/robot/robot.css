@@ -77,6 +77,9 @@
   color: #fff;
   font: bold 11px/1 system-ui, sans-serif;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .map-btn:hover { background: #388e3c; }
@@ -98,6 +101,9 @@
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .map-arrow:hover:not(:disabled) { color: #fff; }
@@ -192,6 +198,9 @@
   padding: 0;
   font-size: 15px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .status {

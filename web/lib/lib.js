@@ -920,7 +920,19 @@ var PythonIDE = {
             } else if(evt.t === 'stdin_wait') {
                 PythonIDE.showProgramInput();
             } else if(evt.t === 'robot_cmd') {
-                if(window.RobotBridge) RobotBridge.handle(evt);
+                // Robot працює в окремому Tauri webview-вікні; передаємо подію туди.
+                (async function () {
+                    try {
+                        var tauri = window.__TAURI__;
+                        if (!tauri) return;
+                        var robotWin = tauri.webviewWindow && tauri.webviewWindow.WebviewWindow
+                            ? await tauri.webviewWindow.WebviewWindow.getByLabel('robot') : null;
+                        if (robotWin) { await robotWin.show(); await robotWin.setFocus(); }
+                        if (tauri.event && tauri.event.emitTo) {
+                            await tauri.event.emitTo('robot', 'robot-cmd', evt);
+                        }
+                    } catch (e) { console.error('robot window:', e); }
+                })();
             } else if(evt.t === 'arduino_cmd') {
                 if(window.ArduinoBridge) ArduinoBridge.handle(evt);
             } else if(evt.t === 'microbit_cmd') {
@@ -1207,6 +1219,13 @@ var PythonIDE = {
             PyBridge.stopRun().catch(function() {});
         }
         if(window.RobotBridge) RobotBridge.stop();
+        // Окреме вікно робота: зупиняємо анімації/очікування через подію.
+        try {
+            var tauri = window.__TAURI__;
+            if (tauri && tauri.event && tauri.event.emitTo) {
+                tauri.event.emitTo('robot', 'robot-stop', {});
+            }
+        } catch (e) {}
         if(window.ArduinoBridge && ArduinoBridge.stop) ArduinoBridge.stop();
         if(window.MicrobitBridge && MicrobitBridge.stop) MicrobitBridge.stop();
         PythonIDE.stepPaused = false;

@@ -172,12 +172,49 @@
             openRuntimeDialog();
         });
         $('#btn_rt_pip_install').on('click', installMissing);
-        $('#btn_toggle_robot').on('click', function () {
-            if (window.RMApp && RMApp.isOpen && RMApp.isOpen()) {
-                RMApp.closeMap();
-            } else if (window.RMApp && RMApp.createMapWindow) {
-                RMApp.createMapWindow();
+
+        // Відповіді з вікна робота (окремий webview) -> бекенд CPython.
+        try {
+            var T = window.__TAURI__;
+            if (T && T.event && T.event.listen) {
+                T.event.listen('robot-reply', function (e) {
+                    var p = e.payload || e || {};
+                    if (window.PyBridge && PyBridge.robotReply) {
+                        // Використовуємо загальний канал відповіді (python_robot_reply).
+                        var invoke = T.core && T.core.invoke;
+                        if (invoke) {
+                            invoke('python_robot_reply', {
+                                id: Number(p.id),
+                                ok: !!p.ok,
+                                value: p.value === undefined ? null : p.value,
+                                kind: p.kind || null,
+                                message: p.message || null,
+                                target: p.target || 'robot'
+                            }).catch(function (err) { console.error('robot reply:', err); });
+                        }
+                    }
+                });
             }
+        } catch (e) { console.error('robot-reply listener:', e); }
+
+        $('#btn_toggle_robot').on('click', async function () {
+            try {
+                var T = window.__TAURI__;
+                if (!T) return;
+                var WW = (T.webviewWindow && T.webviewWindow.WebviewWindow)
+                    || (T.window && T.window.Window)
+                    || (T.webviewWindow);
+                if (!WW || !WW.getByLabel) return;
+                var win = await WW.getByLabel('robot');
+                if (!win) return;
+                var visible = await win.isVisible();
+                if (visible) {
+                    await win.hide();
+                } else {
+                    await win.show();
+                    await win.setFocus();
+                }
+            } catch (e) { console.error('robot toggle:', e); }
         });
     });
 })();

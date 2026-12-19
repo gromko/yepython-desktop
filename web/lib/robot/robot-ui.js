@@ -779,6 +779,7 @@
     p.style.display = "none";
 
     p.addEventListener("pointerdown", function () { p.style.zIndex = ++zTop; });
+    if (global.__ROBOT_STANDALONE__) return; // OS window handles moving
 
     var drag = null;
     head.addEventListener("pointerdown", function (e) {
@@ -891,7 +892,7 @@
     RM.toggleCollapse(false);
     RM.animate();
     state.moved = false;
-    centerPanel(p);
+    if (!global.__ROBOT_STANDALONE__) centerPanel(p);
     if (state.renderer) state.renderer.paint();
     // Повторне відкриття вікна: повертаємо обмеження рядків поточної карти
     // (під час першого відкриття карти ще немає — ліміт виставить loadMap).
@@ -900,6 +901,14 @@
   };
 
   RM.closeMap = function () {
+    if (global.__ROBOT_STANDALONE__) {
+      try {
+        var win = global.__TAURI__ && global.__TAURI__.window;
+        if (win && win.getCurrentWindow) win.getCurrentWindow().hide();
+      } catch (e) {}
+      RM.stopAnimate();
+      return null;
+    }
     var p = global.document.getElementById("map-panel");
     if (p) p.style.display = "none";
     RM.stopAnimate();
