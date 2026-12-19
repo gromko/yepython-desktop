@@ -454,6 +454,9 @@
     <script src="./lib/robot/render.js"></script>
     <script src="./lib/robot/robot-ui.js"></script>
     <script src="./lib/robot/robot-bridge.js"></script>
+    <!-- Arduino / micro:bit: емулятори, керовані з CPython через міст -->
+    <script src="./lib/arduino/arduino-bridge.js"></script>
+    <script src="./lib/microbit/microbit-bridge.js"></script>
 
 
     
@@ -476,6 +479,7 @@
     </div>
     <div id="loading"></div>
 	<img src="logo.png" id="logo" width="150" height="60" style="cursor:pointer;" title="Подвійний клац: створити ланчер програми" data-i18n-title="logo_launcher_title">
+    <img src="robot-icon.png" id="btn_toggle_robot" width="44" height="44" style="position:absolute; top:8px; right:16px; cursor:pointer; z-index:1000;" title="Показати/сховати вікно робота" data-i18n-title="robot_toggle_title">
     <div id="holder" class="holder" style="display:none">
         <div id="file_tabs">
             <button type="button" id="btn_toggle_file_sidebar" title="Файли проєкту" data-i18n-title="files_toggle_title"></button>
@@ -888,9 +892,6 @@
         </div>
 
         <div class="rt-section-title" data-i18n="rt_libs_title">Підтримувані бібліотеки</div>
-        <div style="font-size:0.83em; color:#555; margin-bottom:6px;">
-            <i class="fa fa-info-circle"></i> <span data-i18n="rt_note_classic">Виконує справжній CPython; бібліотеки нижче — класичні pip-пакети. Відсутні можна встановити кнопкою нижче.</span>
-        </div>
 
         <table class="rt-libs-table">
             <thead>
@@ -907,7 +908,6 @@
         <div style="margin-top:10px;text-align:center;">
             <button type="button" id="btn_rt_pip_install" style="display:none;padding:6px 16px;cursor:pointer;"></button>
         </div>
-        <div class="rt-removed-note" data-i18n="rt_removed_note">Браузерні емулятори видалено: замість них використовуються класичні бібліотеки CPython.</div>
 
         <div class="rt-save-note"><span data-i18n="rt_authors_label">Середовище виконання:</span> CPython (класичні бібліотеки) + Tauri. <span data-i18n="rt_authors_names">Автори ЄPython: Олександр Мізюк, Григорій Громко</span></div>
     </div>

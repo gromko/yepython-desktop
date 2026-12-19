@@ -9,7 +9,8 @@ pandas
 matplotlib
 Pillow
 pygame
-pgzero
+xpgzero
+pgzhelper-rw
 requests
 beautifulsoup4
 scipy

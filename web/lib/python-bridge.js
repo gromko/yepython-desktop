@@ -108,7 +108,7 @@ window.PyBridge = (function () {
         robotReply: function (id, value) {
             return invoke('python_robot_reply', {
                 id: Number(id), ok: true, value: value === undefined ? null : value,
-                kind: null, message: null
+                kind: null, message: null, target: 'robot'
             });
         },
 
@@ -116,7 +116,25 @@ window.PyBridge = (function () {
             return invoke('python_robot_reply', {
                 id: Number(id), ok: false, value: null,
                 kind: String(kind || 'RuntimeError'),
-                message: String(message || '')
+                message: String(message || ''),
+                target: 'robot'
+            });
+        },
+
+        // Загальна відповідь для симуляторних модулів (arduino/microbit/...).
+        uiReply: function (target, id, value) {
+            return invoke('python_robot_reply', {
+                id: Number(id), ok: true, value: value === undefined ? null : value,
+                kind: null, message: null, target: String(target || 'robot')
+            });
+        },
+
+        uiError: function (target, id, kind, message) {
+            return invoke('python_robot_reply', {
+                id: Number(id), ok: false, value: null,
+                kind: String(kind || 'RuntimeError'),
+                message: String(message || ''),
+                target: String(target || 'robot')
             });
         },
 

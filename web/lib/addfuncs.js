@@ -16,14 +16,16 @@
         { name: 'scipy',      pip: 'scipy',         descKey: 'rt_lib_desc_scipy' },
         { name: 'PIL',        pip: 'Pillow',        descKey: 'rt_lib_desc_pil' },
         { name: 'pygame',     pip: 'pygame',        descKey: 'rt_lib_desc_pygame' },
-        { name: 'pgzrun',     pip: 'pgzrun',        descKey: 'rt_lib_desc_pgzrun' },
+        { name: 'pgzrun',     pip: 'xpgzero',      descKey: 'rt_lib_desc_pgzrun' },
         { name: 'requests',   pip: 'requests',      descKey: 'rt_lib_desc_requests' },
         { name: 'bs4',        pip: 'beautifulsoup4', descKey: 'rt_lib_desc_bs4' },
         { name: 'easygui',    pip: 'easygui',       descKey: 'rt_lib_desc_easygui' },
         { name: 'SimpleGraphics', pip: 'simplegraphics-python', descKey: 'rt_lib_desc_simplegraphics' },
         { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' },
-        // robot постачається з рушієм (src-tauri/robot.py), pip не потрібен
-        { name: 'robot',      pip: null,            descKey: 'rt_lib_desc_robot', bundled: true }
+        // robot/arduino/microbit постачаються з рушієм (src-tauri/*.py), pip не потрібен
+        { name: 'robot',      pip: null,            descKey: 'rt_lib_desc_robot', bundled: true },
+        { name: 'arduino',    pip: null,            descKey: 'rt_lib_desc_arduino', bundled: true },
+        { name: 'microbit',   pip: null,            descKey: 'rt_lib_desc_microbit', bundled: true }
     ];
 
     var lastInfo = null;
@@ -170,6 +172,13 @@
             openRuntimeDialog();
         });
         $('#btn_rt_pip_install').on('click', installMissing);
+        $('#btn_toggle_robot').on('click', function () {
+            if (window.RMApp && RMApp.isOpen && RMApp.isOpen()) {
+                RMApp.closeMap();
+            } else if (window.RMApp && RMApp.createMapWindow) {
+                RMApp.createMapWindow();
+            }
+        });
     });
 })();
 

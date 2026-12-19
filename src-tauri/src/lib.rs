@@ -22,6 +22,12 @@ use tauri::Manager;
 
 const RUNNER_PY: &str = include_str!("../runner.py");
 const ROBOT_PY: &str = include_str!("../robot.py");
+const ARDUINO_PY: &str = include_str!("../arduino.py");
+const MICROBIT_PY: &str = include_str!("../microbit.py");
+const RADIO_PY: &str = include_str!("../radio.py");
+const SPEECH_PY: &str = include_str!("../speech.py");
+const AUDIO_PY: &str = include_str!("../audio.py");
+const MUSIC_PY: &str = include_str!("../music.py");
 const GUI_PRELUDE: &str = include_str!("../gui_prelude.py");
 
 const PROBE_SCRIPT: &str = r#"
@@ -31,8 +37,9 @@ MODULES = {
     "numpy": "numpy", "pandas": "pandas", "matplotlib": "matplotlib",
     "PIL": "Pillow", "pygame": "pygame", "requests": "requests",
     "bs4": "beautifulsoup4", "scipy": "scipy", "easygui": "easygui",
-    "pgzrun": "pgzrun", "p5": "p5-python",
+    "pgzrun": "xpgzero", "p5": "p5-python",
     "SimpleGraphics": "simplegraphics-python",
+    "arduino": None, "microbit": None,
 }
 out = {}
 for name, dist in MODULES.items():
@@ -246,7 +253,7 @@ fn run_logged(cmd: &mut Command, log: &PathBuf, what: &str) -> Result<String, St
 }
 
 const BUNDLED_PACKAGES: &[&str] = &[
-    "numpy", "pandas", "matplotlib", "Pillow", "pygame", "pgzero", "requests",
+    "numpy", "pandas", "matplotlib", "Pillow", "pygame", "xpgzero", "pgzhelper-rw", "requests",
     "beautifulsoup4", "scipy", "easygui", "simplegraphics-python", "p5-python",
 ];
 
@@ -611,9 +618,11 @@ fn python_robot_reply(
     value: Option<Value>,
     kind: Option<String>,
     message: Option<String>,
+    target: Option<String>,
 ) -> Result<bool, String> {
+    let target = target.unwrap_or_else(|| "robot".to_string());
     let value = json!({
-        "t": "robot_reply",
+        "t": format!("{}_reply", target),
         "id": id,
         "ok": ok,
         "value": value,
@@ -1177,10 +1186,16 @@ fn prepare_runner() -> PathBuf {
     let dir = std::env::temp_dir().join("yepython-runner");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("runner.py");
-    // robot.py живе поруч із runner.py: Python додає каталог скрипта в
-    // sys.path, тому `import robot` у програмі знаходить саме цей модуль.
+    // robot.py/arduino.py/microbit.py живуть поруч із runner.py: Python
+    // додає каталог скрипта в sys.path, тому import знаходить ці модулі.
     write_if_changed(&path, RUNNER_PY);
     write_if_changed(&dir.join("robot.py"), ROBOT_PY);
+    write_if_changed(&dir.join("arduino.py"), ARDUINO_PY);
+    write_if_changed(&dir.join("microbit.py"), MICROBIT_PY);
+    write_if_changed(&dir.join("radio.py"), RADIO_PY);
+    write_if_changed(&dir.join("speech.py"), SPEECH_PY);
+    write_if_changed(&dir.join("audio.py"), AUDIO_PY);
+    write_if_changed(&dir.join("music.py"), MUSIC_PY);
     path
 }
 

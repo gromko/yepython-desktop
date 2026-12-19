@@ -921,6 +921,10 @@ var PythonIDE = {
                 PythonIDE.showProgramInput();
             } else if(evt.t === 'robot_cmd') {
                 if(window.RobotBridge) RobotBridge.handle(evt);
+            } else if(evt.t === 'arduino_cmd') {
+                if(window.ArduinoBridge) ArduinoBridge.handle(evt);
+            } else if(evt.t === 'microbit_cmd') {
+                if(window.MicrobitBridge) MicrobitBridge.handle(evt);
             } else if(evt.t === 'line') {
                 PythonIDE.onLineEvent(evt);
             }
@@ -1203,6 +1207,8 @@ var PythonIDE = {
             PyBridge.stopRun().catch(function() {});
         }
         if(window.RobotBridge) RobotBridge.stop();
+        if(window.ArduinoBridge && ArduinoBridge.stop) ArduinoBridge.stop();
+        if(window.MicrobitBridge && MicrobitBridge.stop) MicrobitBridge.stop();
         PythonIDE.stepPaused = false;
         PythonIDE.showHint(selectedLang !== 'uk' ? "Stopping program..." : "Зупинення програми...");
     },
