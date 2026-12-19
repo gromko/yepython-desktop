@@ -17,3 +17,4 @@ scipy
 easygui
 simplegraphics-python
 p5-python
+robot-python

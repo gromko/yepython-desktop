@@ -2,9 +2,8 @@
 (function () {
     // Класичні бібліотеки CPython: стандартні (pip = null) та pip-пакети,
     // що встановлюються кнопкою у вікні «Середовище виконання».
-    // Браузерні емулятори (microbit, arduino, processing, music, soundfx,
-    // withcode, simplegraphics, JS-версії numpy/pandas тощо) видалено.
-    // robot — не емулятор: модуль CPython керує реальною JS-моделлю світу.
+    // Браузерні емулятори (processing, music, soundfx, withcode, JS-версії
+    // numpy/pandas тощо) видалено.
     var RT_LIBS = [
         { name: 'tkinter',    pip: null,            descKey: 'rt_lib_desc_tkinter' },
         { name: 'turtle',     pip: null,            descKey: 'rt_lib_desc_turtle' },
@@ -21,11 +20,7 @@
         { name: 'bs4',        pip: 'beautifulsoup4', descKey: 'rt_lib_desc_bs4' },
         { name: 'easygui',    pip: 'easygui',       descKey: 'rt_lib_desc_easygui' },
         { name: 'SimpleGraphics', pip: 'simplegraphics-python', descKey: 'rt_lib_desc_simplegraphics' },
-        { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' },
-        // robot/arduino/microbit постачаються з рушієм (src-tauri/*.py), pip не потрібен
-        { name: 'robot',      pip: null,            descKey: 'rt_lib_desc_robot', bundled: true },
-        { name: 'arduino',    pip: null,            descKey: 'rt_lib_desc_arduino', bundled: true },
-        { name: 'microbit',   pip: null,            descKey: 'rt_lib_desc_microbit', bundled: true }
+        { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' }
     ];
 
     var lastInfo = null;
@@ -173,49 +168,29 @@
         });
         $('#btn_rt_pip_install').on('click', installMissing);
 
-        // Відповіді з вікна робота (окремий webview) -> бекенд CPython.
-        try {
-            var T = window.__TAURI__;
-            if (T && T.event && T.event.listen) {
-                T.event.listen('robot-reply', function (e) {
-                    var p = e.payload || e || {};
-                    if (window.PyBridge && PyBridge.robotReply) {
-                        // Використовуємо загальний канал відповіді (python_robot_reply).
-                        var invoke = T.core && T.core.invoke;
-                        if (invoke) {
-                            invoke('python_robot_reply', {
-                                id: Number(p.id),
-                                ok: !!p.ok,
-                                value: p.value === undefined ? null : p.value,
-                                kind: p.kind || null,
-                                message: p.message || null,
-                                target: p.target || 'robot'
-                            }).catch(function (err) { console.error('robot reply:', err); });
-                        }
-                    }
-                });
-            }
-        } catch (e) { console.error('robot-reply listener:', e); }
+        // Панель завантаження: .yepp / .task
+        $('#btn_load_yepp').on('click', function () { document.getElementById('project_open_input').click(); });
+        $('#btn_load_task').on('click', function () { document.getElementById('load_task_input').click(); });
 
-        $('#btn_toggle_robot').on('click', async function () {
-            try {
-                var T = window.__TAURI__;
-                if (!T) return;
-                var WW = (T.webviewWindow && T.webviewWindow.WebviewWindow)
-                    || (T.window && T.window.Window)
-                    || (T.webviewWindow);
-                if (!WW || !WW.getByLabel) return;
-                var win = await WW.getByLabel('robot');
-                if (!win) return;
-                var visible = await win.isVisible();
-                if (visible) {
-                    await win.hide();
-                } else {
-                    await win.show();
-                    await win.setFocus();
+        document.getElementById('load_task_input').addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    var task = JSON.parse(reader.result);
+                    window.yeppLoadedTask = task;
+                    if (window.PythonIDE && PythonIDE.exam) PythonIDE.exam.onTask();
+                    else PythonIDE.showHint(selectedLang !== 'uk' ? 'Task loaded' : 'Завдання завантажено');
+                } catch (err) {
+                    console.error(err);
+                    PythonIDE.showHint(selectedLang !== 'uk' ? 'Invalid task file' : 'Некоректний файл завдання');
                 }
-            } catch (e) { console.error('robot toggle:', e); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
         });
+
     });
 })();
 

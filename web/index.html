@@ -154,6 +154,34 @@
       #holder {
           position: relative;
       }
+      /* Панель завантаження файлів проєкту/завдань/світів у панелі збереження */
+      #load_files_bar {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 8px 10px;
+          background: #f5f5f5;
+          border: 1px solid var(--ide-border);
+          border-radius: 6px;
+          font-family: sans-serif;
+          justify-content: center;
+      }
+      .load-file-btn {
+          cursor: pointer;
+          width: 32px;
+          height: 32px;
+          padding: 2px;
+          border: 1px solid var(--ide-border);
+          border-radius: 4px;
+          background: transparent;
+      }
+      .load-file-btn:hover { background: var(--ide-item-hover); }
+      .load-file-btn img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+      }
       #file_tabs {
           display: flex;
           align-items: center;
@@ -436,8 +464,6 @@
     <link rel="stylesheet" href="./styles.css">
     <link rel="stylesheet" href="./lib/font-awesome.min.css">   
     <link rel="stylesheet" href="./jquery/ui/1.13.3/themes/base/jquery-ui.css">
-    <!-- Бібліотека robot: модель світу, рендер і плаваюча панель -->
-    <link rel="stylesheet" href="./lib/robot/robot.css">
     
     <script src="./jquery/jquery-3.7.1.js"></script>
     <script src="./jquery/ui/1.13.3/jquery-ui.js"></script> 
@@ -450,10 +476,6 @@
     <script src="./lib/vendor/qrcode.min.js"></script>
     <!-- Міст до бекенду Tauri/CPython (виконання програм) -->
     <script src="./lib/python-bridge.js"></script>
-    <!-- Arduino / micro:bit: емулятори, керовані з CPython через міст -->
-    <script src="./lib/arduino/arduino-bridge.js"></script>
-    <script src="./lib/microbit/microbit-bridge.js"></script>
-
 
     
 </head>
@@ -475,7 +497,6 @@
     </div>
     <div id="loading"></div>
 	<img src="logo.png" id="logo" width="150" height="60" style="cursor:pointer;" title="Подвійний клац: створити ланчер програми" data-i18n-title="logo_launcher_title">
-    <button type="button" id="btn_toggle_robot" style="position:absolute; top:14px; right:16px; width:32px; height:32px; cursor:pointer; border:none; padding:0; background-color: var(--ide-text); -webkit-mask: url(robot-icon.png) center/contain no-repeat; mask: url(robot-icon.png) center/contain no-repeat;" title="Показати/сховати вікно робота" data-i18n-title="robot_toggle_title" aria-label="Robot"></button>
     <div id="holder" class="holder" style="display:none">
         <div id="file_tabs">
             <button type="button" id="btn_toggle_file_sidebar" title="Файли проєкту" data-i18n-title="files_toggle_title"></button>
@@ -776,6 +797,12 @@
                 </div>
             </fieldset>
 
+            <div id="load_files_bar" style="margin-top: 16px;">
+                <button type="button" id="btn_load_yepp" class="load-file-btn" title="Відкрити проєкт (.yepp)"><img src="./media/load-yepp.png" alt=".yepp"></button>
+                <button type="button" id="btn_load_task" class="load-file-btn" title="Відкрити набір завдань (.task)"><img src="./media/load-task.png" alt=".task"></button>
+                <input type="file" id="load_task_input" accept=".task,.json,.task.json,application/json" hidden>
+            </div>
+
 
         </div>
     </div>
@@ -1054,5 +1081,43 @@
     </script>
 
 
+    <script>
+        /* Вирівнювання бічної панелі файлів по верхній/нижній межі вікна редактора.
+           Раніше top був жорстко заданий (31px) і не збігався з реальним положенням #editor. */
+        (function () {
+            function syncSidebarToEditor() {
+                var holder = document.getElementById('holder');
+                var sidebar = document.getElementById('file_sidebar');
+                var editor = document.getElementById('editor');
+                if (!holder || !sidebar || !editor) return;
+                if (getComputedStyle(sidebar).display === 'none') return;
+                var h = holder.getBoundingClientRect();
+                var e = editor.getBoundingClientRect();
+                if (!e.height) return;
+                sidebar.style.top = Math.round(e.top - h.top) + 'px';
+                sidebar.style.bottom = Math.max(0, Math.round(h.bottom - e.bottom)) + 'px';
+            }
+            window.syncSidebarToEditor = syncSidebarToEditor;
+            function init() {
+                var holder = document.getElementById('holder');
+                var sidebar = document.getElementById('file_sidebar');
+                var editor = document.getElementById('editor');
+                if (!holder || !sidebar || !editor) return;
+                var mo = new MutationObserver(function () { requestAnimationFrame(syncSidebarToEditor); });
+                mo.observe(holder, { attributes: true, attributeFilter: ['class', 'style'] });
+                mo.observe(sidebar, { attributes: true, attributeFilter: ['style'] });
+                if (window.ResizeObserver) {
+                    var ro = new ResizeObserver(syncSidebarToEditor);
+                    ro.observe(holder);
+                    ro.observe(editor);
+                }
+                window.addEventListener('resize', syncSidebarToEditor);
+                document.addEventListener('click', function () { setTimeout(syncSidebarToEditor, 0); setTimeout(syncSidebarToEditor, 250); });
+                syncSidebarToEditor();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
 </body>
 </html>

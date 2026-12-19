@@ -1212,6 +1212,11 @@
   }
 
   async function loadTask() {
+    if (window.yeppLoadedTask) {
+      taskData = window.yeppLoadedTask;
+      window.yeppLoadedTask = null;
+      return taskData;
+    }
     if (taskData) return taskData;
     var param = taskUrl || getParam("task");
     if (!param) return null;

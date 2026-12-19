@@ -31,7 +31,8 @@
 | :--- | :--- |
 | Стандартна бібліотека CPython | `tkinter`, `turtle`, `sqlite3`, `os`, `csv`, `json`, … |
 | Наукові обчислення та Data Science | `numpy`, `pandas`, `scipy`, `matplotlib` |
-| Графіка, ігри та GUI | `pygame`, `pgzero` (модуль `pgzrun`), `p5` (p5-python), `PIL` (Pillow), `easygui` |
+| Графіка, ігри та GUI | `pygame`, `pgzero` (модуль `pgzrun`), `p5` (p5-python), `PIL` (Pillow), `easygui`, `simplegraphics` (simplegraphics-python) |
+| Робототехніка | `robot` (robot-python, PyPI) |
 | Мережа та веб | `requests`, `bs4` (BeautifulSoup) |
 
 У застосунок уже вбудовано власний CPython (`src-tauri/resources/python/`) і офлайн-набір коліс (`src-tauri/resources/wheels/`): при першому запуску автоматично створюється venv у `~/.local/share/ua.pp.yepython.desktop/venv` і пакети встановлюються **без інтернету** (~1 хв). Системний python не потрібен (фолбек — якщо бандл відсутній; `YEPYTHON_PYTHON` перевизначає). Щоб перестворити середовище — видаліть теку `venv`.
@@ -57,8 +58,10 @@ pip install -r requirements.txt
 | JS-рушій Tcl/Tk + DOM-`tkinter` | рідний `tkinter` (окремі вікна ОС) |
 | JS-`turtle`, `pygame`, `PIL`, `requests`, `bs4`, `easygui` | класичні пакети / stdlib |
 | `p5`, `processing` (canvas) | класичний `p5` (p5-python, pip); `processing` видалено |
-| `robot`, `microbit`, `arduino`, `music`, `soundfx` (симулятори) | видалено |
-| `withcode`, `simplegraphics` | видалено |
+| `robot` (локальний симулятор) | pip-пакет `robot` (`robot-python`, PyPI) |
+| `microbit`, `arduino`, `music`, `soundfx` (симулятори) | видалено |
+| `withcode` | видалено |
+| `simplegraphics` (емулятор) | pip-пакет `simplegraphics-python` (імпорт `SimpleGraphics`) |
 | віртуальна ФС (jsfs/localStorage) | реальна файлова система |
 
 ---
@@ -138,8 +141,8 @@ Free desktop programming environment (Tauri) for writing and running Python: the
 
 - **Execution**: CPython subprocess (`runner.py`), streamed stdout/stderr, `input()` prompts, step/anim/breakpoint tracing, REPL session.
 - **GUI programs** (`tkinter`, `turtle`, `pygame`, `matplotlib`) open native OS windows.
-- **Classic libraries**: stdlib + `numpy`, `pandas`, `scipy`, `matplotlib`, `Pillow`, `pygame`, `pgzrun`, `p5`, `easygui`, `requests`, `beautifulsoup4` — see `requirements.txt` or the “Runtime environment” dialog (install button).
-- **Removed emulators**: Skulpt, JS numpy/pandas/matplotlib/tkinter/pygame/…, `processing`, `robot`, `microbit`, `arduino`, `music`, `soundfx`, `withcode`, `simplegraphics`, virtual FS.
+- **Classic libraries**: stdlib + `numpy`, `pandas`, `scipy`, `matplotlib`, `Pillow`, `pygame`, `pgzrun`, `p5`, `easygui`, `simplegraphics` (simplegraphics-python), `robot` (robot-python), `requests`, `beautifulsoup4` — see `requirements.txt` or the “Runtime environment” dialog (install button).
+- **Removed emulators**: Skulpt, JS numpy/pandas/matplotlib/tkinter/pygame/…, `processing`, `microbit`, `arduino`, `music`, `soundfx`, `withcode`, virtual FS. `robot` and `simplegraphics` are now installed as PyPI packages (`robot-python`, `simplegraphics-python`).
 
 Build: `npm install && npm run dev` / `npm run build` (Linux deps: webkit2gtk-4.1, gtk+3; `python3` in PATH or set `YEPYTHON_PYTHON`).
 

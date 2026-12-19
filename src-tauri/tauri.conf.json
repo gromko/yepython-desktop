@@ -19,17 +19,6 @@
         "minWidth": 720,
         "minHeight": 480,
         "resizable": true
-      },
-      {
-        "label": "robot",
-        "title": "Робот",
-        "url": "robot.html",
-        "width": 860,
-        "height": 720,
-        "minWidth": 420,
-        "minHeight": 360,
-        "resizable": true,
-        "visible": false
       }
     ],
     "security": {

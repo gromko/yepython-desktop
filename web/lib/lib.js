@@ -919,24 +919,6 @@ var PythonIDE = {
                 }
             } else if(evt.t === 'stdin_wait') {
                 PythonIDE.showProgramInput();
-            } else if(evt.t === 'robot_cmd') {
-                // Robot працює в окремому Tauri webview-вікні; передаємо подію туди.
-                (async function () {
-                    try {
-                        var tauri = window.__TAURI__;
-                        if (!tauri) return;
-                        var robotWin = tauri.webviewWindow && tauri.webviewWindow.WebviewWindow
-                            ? await tauri.webviewWindow.WebviewWindow.getByLabel('robot') : null;
-                        if (robotWin) { await robotWin.show(); await robotWin.setFocus(); }
-                        if (tauri.event && tauri.event.emitTo) {
-                            await tauri.event.emitTo('robot', 'robot-cmd', evt);
-                        }
-                    } catch (e) { console.error('robot window:', e); }
-                })();
-            } else if(evt.t === 'arduino_cmd') {
-                if(window.ArduinoBridge) ArduinoBridge.handle(evt);
-            } else if(evt.t === 'microbit_cmd') {
-                if(window.MicrobitBridge) MicrobitBridge.handle(evt);
             } else if(evt.t === 'line') {
                 PythonIDE.onLineEvent(evt);
             }
@@ -1218,16 +1200,6 @@ var PythonIDE = {
         if(window.PyBridge && PyBridge.available()) {
             PyBridge.stopRun().catch(function() {});
         }
-        if(window.RobotBridge) RobotBridge.stop();
-        // Окреме вікно робота: зупиняємо анімації/очікування через подію.
-        try {
-            var tauri = window.__TAURI__;
-            if (tauri && tauri.event && tauri.event.emitTo) {
-                tauri.event.emitTo('robot', 'robot-stop', {});
-            }
-        } catch (e) {}
-        if(window.ArduinoBridge && ArduinoBridge.stop) ArduinoBridge.stop();
-        if(window.MicrobitBridge && MicrobitBridge.stop) MicrobitBridge.stop();
         PythonIDE.stepPaused = false;
         PythonIDE.showHint(selectedLang !== 'uk' ? "Stopping program..." : "Зупинення програми...");
     },

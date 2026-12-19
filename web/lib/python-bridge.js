@@ -48,12 +48,6 @@ window.PyBridge = (function () {
             if (!p || !p.token) return;
             var h = handlers.get(p.token);
             if (h) {
-                // Додаємо token у evt, щоб RobotBridge міг відрізнити новий
-                // запуск від попереднього й перезавантажити карту.
-                var evt = p.evt;
-                if (evt && typeof evt === 'object' && !('token' in evt)) {
-                    evt = Object.assign({}, evt, { token: p.token });
-                }
                 try { h(evt); } catch (err) { console.error(err); }
             }
         });
@@ -101,41 +95,6 @@ window.PyBridge = (function () {
         // Надіслати рядок програмі, що чекає на input() (run або REPL).
         sendStdin: function (text) {
             return invoke('python_stdin', { text: String(text == null ? '' : text) });
-        },
-
-        // Відповідь на команду робота (evt "robot_cmd"): повертає результат
-        // у CPython-модуль robot. Помилки передаються як kind/message.
-        robotReply: function (id, value) {
-            return invoke('python_robot_reply', {
-                id: Number(id), ok: true, value: value === undefined ? null : value,
-                kind: null, message: null, target: 'robot'
-            });
-        },
-
-        robotError: function (id, kind, message) {
-            return invoke('python_robot_reply', {
-                id: Number(id), ok: false, value: null,
-                kind: String(kind || 'RuntimeError'),
-                message: String(message || ''),
-                target: 'robot'
-            });
-        },
-
-        // Загальна відповідь для симуляторних модулів (arduino/microbit/...).
-        uiReply: function (target, id, value) {
-            return invoke('python_robot_reply', {
-                id: Number(id), ok: true, value: value === undefined ? null : value,
-                kind: null, message: null, target: String(target || 'robot')
-            });
-        },
-
-        uiError: function (target, id, kind, message) {
-            return invoke('python_robot_reply', {
-                id: Number(id), ok: false, value: null,
-                kind: String(kind || 'RuntimeError'),
-                message: String(message || ''),
-                target: String(target || 'robot')
-            });
         },
 
         // Продовжити виконання після кроку/зупинки на брейкпоінті.

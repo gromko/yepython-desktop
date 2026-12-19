@@ -21,13 +21,6 @@ use tauri::Emitter;
 use tauri::Manager;
 
 const RUNNER_PY: &str = include_str!("../runner.py");
-const ROBOT_PY: &str = include_str!("../robot.py");
-const ARDUINO_PY: &str = include_str!("../arduino.py");
-const MICROBIT_PY: &str = include_str!("../microbit.py");
-const RADIO_PY: &str = include_str!("../radio.py");
-const SPEECH_PY: &str = include_str!("../speech.py");
-const AUDIO_PY: &str = include_str!("../audio.py");
-const MUSIC_PY: &str = include_str!("../music.py");
 const GUI_PRELUDE: &str = include_str!("../gui_prelude.py");
 
 const PROBE_SCRIPT: &str = r#"
@@ -39,7 +32,7 @@ MODULES = {
     "bs4": "beautifulsoup4", "scipy": "scipy", "easygui": "easygui",
     "pgzrun": "xpgzero", "p5": "p5-python",
     "SimpleGraphics": "simplegraphics-python",
-    "arduino": None, "microbit": None,
+    "robot": "robot-python",
 }
 out = {}
 for name, dist in MODULES.items():
@@ -254,7 +247,7 @@ fn run_logged(cmd: &mut Command, log: &PathBuf, what: &str) -> Result<String, St
 
 const BUNDLED_PACKAGES: &[&str] = &[
     "numpy", "pandas", "matplotlib", "Pillow", "pygame", "xpgzero", "pgzhelper-rw", "requests",
-    "beautifulsoup4", "scipy", "easygui", "simplegraphics-python", "p5-python",
+    "beautifulsoup4", "scipy", "easygui", "simplegraphics-python", "p5-python", "robot-python",
 ];
 
 fn create_venv_offline(
@@ -593,43 +586,6 @@ async fn run_python(
 fn python_stdin(app: tauri::AppHandle, text: String) -> Result<bool, String> {
     let inner = app.state::<Arc<Inner>>().inner().clone();
     let value = json!({"t": "stdin", "d": text});
-    if let Ok(guard) = inner.run.lock() {
-        if let Some(handle) = guard.as_ref() {
-            if !handle.finished.load(Ordering::SeqCst) {
-                return write_line(&handle.stdin, &value).map(|_| true);
-            }
-        }
-    }
-    if let Ok(guard) = inner.repl.lock() {
-        if let Some(handle) = guard.as_ref() {
-            if !handle.finished.load(Ordering::SeqCst) {
-                return write_line(&handle.stdin, &value).map(|_| true);
-            }
-        }
-    }
-    Ok(false)
-}
-
-#[tauri::command]
-fn python_robot_reply(
-    app: tauri::AppHandle,
-    id: u64,
-    ok: bool,
-    value: Option<Value>,
-    kind: Option<String>,
-    message: Option<String>,
-    target: Option<String>,
-) -> Result<bool, String> {
-    let target = target.unwrap_or_else(|| "robot".to_string());
-    let value = json!({
-        "t": format!("{}_reply", target),
-        "id": id,
-        "ok": ok,
-        "value": value,
-        "kind": kind,
-        "message": message,
-    });
-    let inner = app.state::<Arc<Inner>>().inner().clone();
     if let Ok(guard) = inner.run.lock() {
         if let Some(handle) = guard.as_ref() {
             if !handle.finished.load(Ordering::SeqCst) {
@@ -1186,16 +1142,7 @@ fn prepare_runner() -> PathBuf {
     let dir = std::env::temp_dir().join("yepython-runner");
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("runner.py");
-    // robot.py/arduino.py/microbit.py живуть поруч із runner.py: Python
-    // додає каталог скрипта в sys.path, тому import знаходить ці модулі.
     write_if_changed(&path, RUNNER_PY);
-    write_if_changed(&dir.join("robot.py"), ROBOT_PY);
-    write_if_changed(&dir.join("arduino.py"), ARDUINO_PY);
-    write_if_changed(&dir.join("microbit.py"), MICROBIT_PY);
-    write_if_changed(&dir.join("radio.py"), RADIO_PY);
-    write_if_changed(&dir.join("speech.py"), SPEECH_PY);
-    write_if_changed(&dir.join("audio.py"), AUDIO_PY);
-    write_if_changed(&dir.join("music.py"), MUSIC_PY);
     path
 }
 
@@ -1234,7 +1181,6 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             run_python,
             python_stdin,
-            python_robot_reply,
             python_continue,
             stop_python,
             repl_eval,

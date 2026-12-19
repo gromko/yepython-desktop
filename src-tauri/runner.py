@@ -18,9 +18,6 @@ Protocol (agent -> backend), one JSON object per line on the real stdout:
   {"t":"out","s":"stdout"|"stderr","d":"..."}
   {"t":"stdin_wait"}                            waiting for an input() line
   {"t":"line","file":"mycode.py","line":3,"vars":{...}|null,"paused":bool}
-  {"t":"robot_cmd","id":1,"op":"forward","args":[2]}   command to JS robot world
-  {"t":"arduino_cmd","id":1,"op":"digitalWrite","args":[13,1]} command to JS arduino sim
-  {"t":"microbit_cmd","id":1,"op":"display.scroll","args":["Hi"]} command to JS microbit sim
   {"t":"done","code":0,"files":{...},"assets":{...},"deleted":[...]}
   {"t":"repl_done","id":7}
   {"t":"result","result":{...}}                 (check mode)
@@ -32,8 +29,6 @@ Protocol (backend -> agent), one JSON object per line on stdin:
   {"t":"stdin","d":"typed line"}                answer for input()
   {"t":"continue"}                              resume after a step/pause
   {"t":"eval","id":7,"code":"1+2"}              (repl mode)
-  {"t":"robot_reply","id":1,"ok":true,"value":...}  answer to a robot command
-  {"t":"arduino_reply"/"microbit_reply",...}        answer to a simulator command
   {"t":"reset"}                                 (repl mode: clear namespace)
   check request (check mode, single line, see _check()).
 """
@@ -283,59 +278,7 @@ def _wait_continue():
             raise KeyboardInterrupt()
 
 
-_robot_seq = 0
 
-
-def _ui_call(target, op, args):
-    """Run one UI/simulator command in the frontend and wait for its reply.
-
-    The frontend receives a "<target>_cmd" event and answers with
-    "<target>_reply" via the Tauri command. While waiting we keep handling
-    stdin/continue/stop messages so the program cannot deadlock.
-    """
-    global _robot_seq, _continue_count
-    _robot_seq += 1
-    rid = _robot_seq
-    _send({"t": f"{target}_cmd", "id": rid, "op": op, "args": list(args or [])})
-    reply_t = f"{target}_reply"
-    while True:
-        cmd = _read_cmd()
-        if cmd is None:
-            raise RuntimeError(f"Немає відповіді від симулятора ({target})")
-        t = cmd.get("t")
-        if t == reply_t and cmd.get("id") == rid:
-            if not cmd.get("ok"):
-                kind = cmd.get("kind") or "RuntimeError"
-                raise _robot_error(kind, cmd.get("message") or "Помилка")
-            return cmd.get("value")
-        if t == "stdin":
-            _stdin_queue.append(cmd.get("d", ""))
-        elif t == "continue":
-            _continue_count += 1
-        elif t == "stop":
-            raise KeyboardInterrupt()
-
-
-def _robot_call(op, args):
-    """Back-compat wrapper for the robot module."""
-    return _ui_call("robot", op, args)
-
-
-def _robot_error(kind, message):
-    """Build the exception class matching the JS-side error kind."""
-    if kind == "CollisionError":
-        return CollisionError(message)
-    if kind == "OutOfBoundsError":
-        return OutOfBoundsError(message)
-    return RuntimeError(message)
-
-
-class CollisionError(Exception):
-    """Робот наштовхнувся на перешкоду."""
-
-
-class OutOfBoundsError(Exception):
-    """Робот вийшов за межі карти."""
 
 
 def _safe_name(name):
