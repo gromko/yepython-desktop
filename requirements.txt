@@ -14,4 +14,5 @@ requests
 beautifulsoup4
 scipy
 easygui
+simplegraphics-python
 p5-python

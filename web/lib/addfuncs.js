@@ -20,6 +20,7 @@
         { name: 'requests',   pip: 'requests',      descKey: 'rt_lib_desc_requests' },
         { name: 'bs4',        pip: 'beautifulsoup4', descKey: 'rt_lib_desc_bs4' },
         { name: 'easygui',    pip: 'easygui',       descKey: 'rt_lib_desc_easygui' },
+        { name: 'SimpleGraphics', pip: 'simplegraphics-python', descKey: 'rt_lib_desc_simplegraphics' },
         { name: 'p5',         pip: 'p5-python',            descKey: 'rt_lib_desc_p5' },
         // robot постачається з рушієм (src-tauri/robot.py), pip не потрібен
         { name: 'robot',      pip: null,            descKey: 'rt_lib_desc_robot', bundled: true }

@@ -32,6 +32,7 @@ MODULES = {
     "PIL": "Pillow", "pygame": "pygame", "requests": "requests",
     "bs4": "beautifulsoup4", "scipy": "scipy", "easygui": "easygui",
     "pgzrun": "pgzrun", "p5": "p5-python",
+    "SimpleGraphics": "simplegraphics-python",
 }
 out = {}
 for name, dist in MODULES.items():
@@ -246,7 +247,7 @@ fn run_logged(cmd: &mut Command, log: &PathBuf, what: &str) -> Result<String, St
 
 const BUNDLED_PACKAGES: &[&str] = &[
     "numpy", "pandas", "matplotlib", "Pillow", "pygame", "pgzero", "requests",
-    "beautifulsoup4", "scipy", "easygui", "p5-python",
+    "beautifulsoup4", "scipy", "easygui", "simplegraphics-python", "p5-python",
 ];
 
 fn create_venv_offline(

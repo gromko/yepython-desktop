@@ -107,6 +107,7 @@ window.translations.en = {
     rt_lib_col_desc: "Description",
     rt_lib_col_status: "Status",
     rt_lib_desc_easygui: "Simple dialog boxes (easygui)",
+    rt_lib_desc_simplegraphics: "Simple graphics and input (simplegraphics-python)",
     rt_lib_desc_matplotlib: "Plotting graphs and charts",
     rt_lib_desc_numpy: "Numeric arrays and math",
     rt_lib_desc_p5: "p5 graphics (p5-python)",

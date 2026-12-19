@@ -107,6 +107,7 @@ window.translations.uk = {
     rt_lib_col_desc: "Опис",
     rt_lib_col_status: "Статус",
     rt_lib_desc_easygui: "Прості діалогові вікна (easygui)",
+    rt_lib_desc_simplegraphics: "Проста графіка та введення (simplegraphics-python)",
     rt_lib_desc_matplotlib: "Побудова графіків і діаграм",
     rt_lib_desc_numpy: "Числові масиви та математика",
     rt_lib_desc_p5: "Графіка p5 (p5-python)",
