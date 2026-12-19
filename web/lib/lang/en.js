@@ -110,6 +110,7 @@ window.translations.en = {
     rt_lib_desc_matplotlib: "Plotting graphs and charts",
     rt_lib_desc_numpy: "Numeric arrays and math",
     rt_lib_desc_p5: "p5 graphics (p5-python)",
+    rt_lib_desc_robot: "Robot on a map (robot-python, Tkinter, PyPI)",
     rt_lib_desc_pandas: "Data analysis and processing",
     rt_lib_desc_pygame: "Pygame game development",
     rt_lib_desc_pgzrun: "Pygame Zero (xpgzero) — simplified Pygame",

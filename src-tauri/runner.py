@@ -434,7 +434,19 @@ def _run_mode():
             source = ""
 
     _install_proxies()
-    ns = {"__name__": "__main__", "__file__": os.path.join(workdir, entry),
+    _main_path = os.path.join(workdir, entry)
+    _main_mod = sys.modules.get("__main__")
+    if _main_mod is not None:
+        setattr(_main_mod, "__file__", _main_path)
+        try:
+            _main_mod.__dict__["__file__"] = _main_path
+        except Exception:
+            pass
+    if sys.argv:
+        sys.argv[0] = _main_path
+    else:
+        sys.argv[:] = [_main_path]
+    ns = {"__name__": "__main__", "__file__": _main_path,
           "__package__": None}
     exit_code = 0
     tracing = mode in ("anim", "step", "debugging")
@@ -682,6 +694,17 @@ def _check(req):
                         pass
                 ns = {"__name__": "__main__", "__file__": main_path,
                       "__package__": None}
+                _main_mod = sys.modules.get("__main__")
+                if _main_mod is not None:
+                    setattr(_main_mod, "__file__", main_path)
+                    try:
+                        _main_mod.__dict__["__file__"] = main_path
+                    except Exception:
+                        pass
+                if sys.argv:
+                    sys.argv[0] = main_path
+                else:
+                    sys.argv[:] = [main_path]
                 exit_code = 0
                 exception = None
                 _arm_timeout(timeout)

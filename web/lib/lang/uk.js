@@ -110,6 +110,7 @@ window.translations.uk = {
     rt_lib_desc_matplotlib: "Побудова графіків і діаграм",
     rt_lib_desc_numpy: "Числові масиви та математика",
     rt_lib_desc_p5: "Графіка p5 (p5-python)",
+    rt_lib_desc_robot: "Робот на карті (robot-python, Tkinter, PyPI)",
     rt_lib_desc_pandas: "Аналіз та обробка даних",
     rt_lib_desc_pygame: "Розробка ігор Pygame",
     rt_lib_desc_pgzrun: "Pygame Zero (xpgzero) — спрощена Pygame",
