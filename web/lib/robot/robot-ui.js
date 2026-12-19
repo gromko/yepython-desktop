@@ -798,7 +798,7 @@
       if (!drag) return;
       drag = null;
       try { head.releasePointerCapture(e.pointerId); } catch (x) {}
-      keepInViewport(p);
+      // Дозволяємо перетягувати за межі вікна (без примусового повернення).
     }
     head.addEventListener("pointerup", end);
     head.addEventListener("pointercancel", end);
@@ -873,11 +873,10 @@
       b.setAttribute("aria-label", b.title);
     }
     if (state.moved) {
-      // Панель вже перетягували — лишаємо де є, але так, щоб вона вміщалась на екрані.
+      // Панель вже перетягували — лишаємо де є.
       var r = p.getBoundingClientRect();
-      var top = Math.max(0, Math.min(r.top, global.innerHeight - r.height));
+      var top = r.top;
       p.style.top = top + "px";
-      keepInViewport(p);
     } else {
       centerPanel(p);
     }
