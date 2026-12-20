@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::Emitter;
@@ -131,6 +131,13 @@ fn ld_env_value(ld: &PathBuf) -> String {
 
 fn python_command(py: &PathBuf, ld_lib: Option<&PathBuf>) -> Command {
     let mut cmd = Command::new(py);
+    // On Windows, prevent console window from appearing for Python subprocesses
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
     // AppImageKit's AppRun exports PYTHONHOME=$APPDIR/usr/ and
     // PYTHONPATH=$APPDIR/usr/share/pyshared/:%PATH%. Those variables break
     // both our bundled interpreter and any venv/system Python launched from
@@ -1337,6 +1344,14 @@ fn prepare_runner() -> PathBuf {
 // ---------------------------------------------------------------------- run
 
 pub fn run() {
+    run_internal(None, None);
+}
+
+pub fn run_with_splash(splash_close: Arc<AtomicBool>, splash_progress: Arc<AtomicU8>) {
+    run_internal(Some(splash_close), Some(splash_progress));
+}
+
+fn run_internal(splash_close: Option<Arc<AtomicBool>>, _splash_progress: Option<Arc<AtomicU8>>) {
     // На машинах без доступу до /dev/dri/render (користувач не в групі render)
     // WebKitGTK падає з "Failed to create GBM buffer" і вікно лишається сірим.
     // Програмний композитінг надійніший; для звичайного UI цього достатньо.
@@ -1358,7 +1373,22 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(inner)
-        .setup(|app| {
+        .setup(move |app| {
+            // Delay showing the window slightly to let WebView finish loading,
+            // then close the splash screen.
+            let handle = app.handle().clone();
+            let splash_close_clone = splash_close.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(400));
+                if let Some(window) = handle.get_webview_window("main") {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+                if let Some(ref flag) = splash_close_clone {
+                    flag.store(true, Ordering::Relaxed);
+                }
+            });
+
             // Прогрів середовища у фоні: перший запуск створює venv
             // з бандлового інтерпретатора та офлайн-пакетів.
             let inner = app.state::<Arc<Inner>>().inner().clone();
