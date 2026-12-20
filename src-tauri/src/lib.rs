@@ -286,6 +286,23 @@ fn create_venv_offline(
     };
     let ld = base.join("lib");
     let _ = std::fs::remove_dir_all(venv_dir);
+    // Швидка гілка: пакети вже встановлені в бандл на етапі збірки
+    // (scripts/prepare-bundle.py пише prebuilt.txt). Тоді venv потрібен лише
+    // для користувацьких пакетів, тому створюємо його майже порожнім і
+    // з --system-site-packages: він бачить пакети та pip з бандла.
+    if base.join("prebuilt.txt").exists() {
+        emit_progress("venv_create", "Створення середовища...");
+        let mut c = python_command(bundled_py, Some(&ld));
+        c.env("PYTHONHOME", base)
+            .arg("-m")
+            .arg("venv")
+            .arg("--system-site-packages")
+            .arg("--without-pip")
+            .arg(venv_dir);
+        run_logged(&mut c, log, "venv create (prebuilt)")?;
+        emit_progress("done", "Налаштування завершено!");
+        return Ok(());
+    }
     // 1) venv без pip (у bundled-інтерпретатора Debian немає ensurepip-wheel)
     emit_progress("venv_create", "Створення віртуального середовища...");
     let mut c = python_command(bundled_py, Some(&ld));

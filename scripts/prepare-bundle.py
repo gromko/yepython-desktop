@@ -241,6 +241,28 @@ def prepare_other():
     kept = [ln for ln in lines if ln.strip() != "p5-python"]
     REQ.write_text("\n".join(kept) + "\n", encoding="utf-8")
     log("offline requirements adjusted for this platform (p5-python excluded)")
+    preinstall_packages()
+
+
+def preinstall_packages():
+    """Встановити пакети прямо в бандлений Python на етапі збірки.
+
+    Тоді на машині користувача venv створюється порожнім (--system-site-packages)
+    за секунди, а не ставить тисячі файлів numpy/scipy/pandas при першому запуску.
+    Rust-код (create_venv_offline) шукає файл-маркер prebuilt.txt.
+    """
+    exe = None
+    for cand in ("python.exe", "bin/python3.11", "bin/python3", "bin/python"):
+        if (PYDIR / cand).exists():
+            exe = PYDIR / cand
+            break
+    if exe is None:
+        raise RuntimeError(f"no python executable found under {PYDIR}")
+    run([str(exe), "-m", "pip", "install", "--no-index",
+         "--find-links", str(WHEELS), "--no-warn-script-location",
+         "-r", str(REQ)])
+    (PYDIR / "prebuilt.txt").write_text("packages preinstalled at build time\n", encoding="utf-8")
+    log("packages preinstalled into bundled python (prebuilt.txt written)")
 
 
 def main():

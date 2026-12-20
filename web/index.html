@@ -538,7 +538,7 @@
 </head>
 <body>
     <!-- Екран завантаження при першому запуску (створення venv) -->
-    <div id="setup_loading" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--ide-topbar-bg, #f4f6f8); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <div id="setup_loading" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--ide-topbar-bg, #f4f6f8); z-index:99999; flex-direction:column; align-items:center; justify-content:center;">
         <img src="./logo.png" alt="ЄPython" style="max-width:200px; margin-bottom:24px;">
         <div style="font-size:1.2em; margin-bottom:16px;" data-i18n="setup_loading_title">Перший запуск — налаштування середовища</div>
         <div id="setup_progress_bar" style="width:300px; height:20px; background:var(--ide-border, #ccc); border-radius:10px; overflow:hidden; margin-bottom:12px;">
@@ -759,35 +759,44 @@
                 'requirements_install': 60,
                 'done': 100
             };
-            // Перевіряємо, чи venv уже готовий
-            PyBridge.info().then(function(info) {
-                if (info && info.found) {
-                    // Python уже налаштовано — екран не потрібен
-                    return;
-                }
-                // venv не готовий — показуємо екран завантаження
-                $loading.show();
-                // Приховуємо основний UI
+            var setupActive = false;
+            var hideTimer = null;
+
+            function showLoading() {
+                if (setupActive) return;
+                setupActive = true;
+                $loading.css('display', 'flex');
                 $('#logo, #holder, #footer, #hintBar').hide();
-                // Слухаємо події прогресу
-                if (window.__TAURI__ && window.__TAURI__.event) {
-                    window.__TAURI__.event.listen('setup-progress', function(e) {
-                        var p = e.payload;
-                        if (!p) return;
-                        var pct = stageProgress[p.stage] || 0;
-                        $fill.css('width', pct + '%');
-                        if (p.detail) $text.text(p.detail);
-                        if (p.stage === 'done') {
-                            setTimeout(function() {
-                                $loading.hide();
-                                $('#logo, #holder, #footer, #hintBar').show();
-                            }, 500);
-                        }
-                    });
-                }
-            }).catch(function() {
-                // Помилка — не показуємо екран
-            });
+            }
+
+            function hideLoading() {
+                if (!setupActive) return;
+                setupActive = false;
+                $loading.hide();
+                $('#logo, #holder, #footer, #hintBar').show();
+            }
+
+            // Слухаємо події прогресу — при першій події показуємо екран
+            if (window.__TAURI__ && window.__TAURI__.event) {
+                window.__TAURI__.event.listen('setup-progress', function(e) {
+                    var p = e.payload;
+                    if (!p) return;
+                    showLoading();
+                    var pct = stageProgress[p.stage] || 0;
+                    $fill.css('width', pct + '%');
+                    if (p.detail) $text.text(p.detail);
+                    if (p.stage === 'done') {
+                        if (hideTimer) clearTimeout(hideTimer);
+                        hideTimer = setTimeout(hideLoading, 800);
+                    }
+                });
+            }
+
+            // Фолбек: якщо подій не було протягом 3 секунд — ховаємо екран
+            // (означає, що venv уже готовий і події не emit'ились)
+            hideTimer = setTimeout(function() {
+                if (!setupActive) $loading.hide();
+            }, 3000);
         })();
 
         if (viewEmbed) {
