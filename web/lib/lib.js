@@ -17,6 +17,7 @@ $(document).on("click touchend", ".ui-dialog-titlebar-close", function(e) {
 });
 // Main PythonIDE object
 var PythonIDE = {
+	dirty: false,
 	updateConsoleSize: function() {
 		var h = $('#output').height() - $('#headerOut').height();
 		if(h < 100) {
@@ -119,6 +120,12 @@ var PythonIDE = {
 			PythonIDE.editor.refresh();
 		}
 		PythonIDE.editor.setCursor(lineno - 1);
+		// Файл відкрито — скидаємо прапорець незбережених змін
+		PythonIDE.dirty = false;
+		// Якщо файл відкрито успішно — закриваємо діалог "Файли"
+		if ($("#save").length && $("#save").dialog("isOpen")) {
+			$("#save").dialog("close");
+		}
 	},
 	// update the list of files at the top of the screen
 	updateFileTabs: function() {
@@ -139,7 +146,7 @@ var PythonIDE = {
 			html += '<div class="sidebar_file_item' + (isSelected ? ' sidebar_file_selected' : '') + '" data-file="' + file + '">';
 			html += '<span class="sidebar_file_name">' + displayName + '</span>';
 			if(isSelected) {
-				html += '<button type="button" class="btn_file_menu">⚙️</button>';
+				html += '<button type="button" class="btn_file_menu"><img src="./media/file-settings.png" alt="⚙" class="file-menu-icon"></button>';
 				html += '<div class="file_item_menu" style="display:none">';
 				html += '<div class="file_item_menu_option" data-action="rename" data-i18n="menu_rename">' + (selectedLang !== 'uk' ? 'Rename' : 'Перейменувати') + '</div>';
 				html += '<div class="file_item_menu_option" data-action="delete" data-i18n="menu_delete_file">' + (selectedLang !== 'uk' ? 'Delete file' : 'Видалити файл') + '</div>';
@@ -152,7 +159,7 @@ var PythonIDE = {
 		for(var assetName in PythonIDE.projectAssets) {
 			html += '<div class="sidebar_file_item" data-file="' + assetName + '" data-asset="1">';
 			html += '<span class="sidebar_file_name">🖼️ ' + assetName + '</span>';
-			html += '<button type="button" class="btn_file_menu">⚙️</button>';
+			html += '<button type="button" class="btn_file_menu"><img src="./media/file-settings.png" alt="⚙" class="file-menu-icon"></button>';
 			html += '<div class="file_item_menu" style="display:none">';
 			html += '<div class="file_item_menu_option" data-action="preview" data-asset="1" data-i18n="menu_preview">' + (selectedLang !== 'uk' ? 'Preview' : 'Переглянути') + '</div>';
 			html += '<div class="file_item_menu_option" data-action="rename" data-asset="1" data-i18n="menu_rename">' + (selectedLang !== 'uk' ? 'Rename' : 'Перейменувати') + '</div>';
@@ -985,12 +992,12 @@ var PythonIDE = {
 				$('#recover_time_mins').text(pad2(d.getMinutes()));
 			}
 		});
-		$('#btn_recover_clear').button().click(function(){
+		$('#btn_recover_clear').off('click.recover').on('click.recover', function(){
 			PythonIDE.vault = [];
 			localStorage.vault = JSON.stringify(PythonIDE.vault);
 			PythonIDE.recover();
 		});
-		$('#btn_recover').button().click(function() {
+		$('#btn_recover').off('click.recover').on('click.recover', function() {
 			$('#recover').dialog("close");
 		});
 	},
@@ -1246,11 +1253,15 @@ var PythonIDE = {
 						var chosen_name = $('#save_confirm_name').val().trim() || file_name;
 						if(window.PyBridge && PyBridge.available()) {
 							PyBridge.saveTextFile(chosen_name, PythonIDE.files[PythonIDE.currentFile]).then(function(path) {
-								if(path) PythonIDE.showHint((selectedLang !== 'uk' ? 'Saved: ' : 'Збережено: ') + path);
+								if(path) {
+									PythonIDE.showHint((selectedLang !== 'uk' ? 'Saved: ' : 'Збережено: ') + path);
+									PythonIDE.dirty = false;
+								}
 							}).catch(function(err) { console.error(err); });
 						} else {
 							var blob = new Blob([PythonIDE.files[PythonIDE.currentFile]], {type: "text/plain", endings: "transparent"});
 							saveAs(blob, chosen_name);
+							PythonIDE.dirty = false;
 						}
 						$(this).dialog('close');
 					}
@@ -1593,6 +1604,12 @@ var PythonIDE = {
 					PythonIDE.editor.setValue(PythonIDE.files[PythonIDE.currentFile]);
 					PythonIDE.updateFileTabs();
 					PythonIDE.editor.refresh();
+					// Файл відкрито — скидаємо прапорець незбережених змін
+					PythonIDE.dirty = false;
+					// Якщо файл відкрито успішно — закриваємо діалог "Файли"
+					if ($("#save").length && $("#save").dialog("isOpen")) {
+						$("#save").dialog("close");
+					}
 				};
 				reader.readAsText(file);
 			} else {
@@ -1612,6 +1629,39 @@ var PythonIDE = {
         recoverBtn.addEventListener('click', function(){
 				PythonIDE.recover();
 		});
+		// Кнопка Робота — перемкнути вікно robot-python (відкрити/закрити)
+		const robotBtn = document.getElementById('btn_show_robot');
+		if (robotBtn) {
+			robotBtn.addEventListener('click', function(){
+				if (window.PyBridge && PyBridge.available()) {
+					// Відкриваємо консоль для відображення виводу Робота
+					if ($('#dlg').dialog("isOpen")===false) {
+						$('#dlg').dialog("open");
+						$('#dlg').dialog('option', 'title', 'Robot');
+					}
+					PyBridge.showRobot(function(evt) {
+						// Маршрутизуємо події виводу Робота до консолі
+						if (evt && evt.t === 'out' && evt.d) {
+							PythonIDE.python.output(PythonIDE.escapeHtml(evt.d));
+						}
+					}).then(function(isOpen) {
+						// Оновлюємо title кнопки залежно від стану
+						if (isOpen) {
+							robotBtn.title = selectedLang !== 'uk' ? 'Close Robot window' : 'Закрити вікно Робота';
+							robotBtn.setAttribute('data-i18n-title', 'robot_window_close_title');
+						} else {
+							robotBtn.title = selectedLang !== 'uk' ? 'Open Robot window' : 'Відкрити вікно Робота';
+							robotBtn.setAttribute('data-i18n-title', 'robot_window_title');
+						}
+					}).catch(function(err) {
+						console.error('Помилка перемикання Робота:', err);
+						PythonIDE.showHint(selectedLang !== 'uk' ? 'Could not toggle Robot window' : 'Не вдалося перемкнути вікно Робота');
+					});
+				} else {
+					PythonIDE.showHint(selectedLang !== 'uk' ? 'Desktop app required' : 'Потрібен десктопний застосунок');
+				}
+			});
+		}
 		var r = /\/(python|embed|run)\/(.*)(\?|#)?/;
 		var m = r.exec(window.location.pathname);
 		if(m && m.length > 2) {
@@ -1623,11 +1673,12 @@ var PythonIDE = {
 		$('#btnDownload').button().click(function(e) {
 			PythonIDE.downloadFile();
 		});		
-		// Подвійний клац по логотипу — створити "ланчер" (посилання, що одразу
-		// запускає поточну програму у середовищі ЄPython)
-		$('#logo').off('dblclick.launcher').on('dblclick.launcher', function(e) {
+		// Клік по логотипу — відкрити вікно "Про програму" (About)
+		$('#logo').off('click.about').on('click.about', function(e) {
 			e.stopPropagation();
-			PythonIDE.showLauncherDialog();
+			if ($('#about_dialog').length) {
+				$('#about_dialog').dialog('open');
+			}
 		});
 		// Подвійний клац по назві поточного файлу — вікно перейменування/видалення
 		$('#current_file_name').off('dblclick.currentfile').on('dblclick.currentfile', function(e) {
@@ -1777,6 +1828,20 @@ var PythonIDE = {
 				}
 			}
 			PythonIDE.files[PythonIDE.currentFile] = PythonIDE.editor.getValue();
+			// Позначаємо, що є незбережені зміни
+			PythonIDE.dirty = true;
+		});
+		// Перевірка незбережених змін при закритті вікна
+		window.addEventListener('beforeunload', function(e) {
+			if (PythonIDE.dirty) {
+				// Пропонуємо зберегти код
+				var msg = selectedLang !== 'uk'
+					? 'You have unsaved changes. Save the code before closing?'
+					: 'Є незбережені зміни. Зберегти код перед закриттям?';
+				e.preventDefault();
+				e.returnValue = msg;
+				return msg;
+			}
 		});
 		// Ініціалізація діалогів project_settings і file_settings має відбутися
 		// ДО будь-яких викликів dialog('option', ...) — інакше jQuery UI кидає виняток.
@@ -2074,6 +2139,14 @@ var PythonIDE = {
 			height: window.innerHeight,
 			position: {my: "left top", at: "center top", of: window}
 		}).parent().css({position: "fixed"});
+		// Вікно "Про програму" — фіксований розмір 610×450, по центру
+		$('#about_dialog').dialog({
+			autoOpen: false,
+			width: 610,
+			height: 450,
+			modal: true,
+			position: { my: "center", at: "center", of: window }
+		});
 		$('#btnShare').button().click(function() {
 			PythonIDE.showShare();
 		});

@@ -31,6 +31,7 @@ REQ = RES / "requirements.txt"
 BASE_PACKAGES = [
     "numpy", "pandas", "matplotlib", "Pillow", "pygame", "xpgzero", "pgzhelper-rw",
     "requests", "beautifulsoup4", "scipy", "easygui", "simplegraphics-python",
+    "robot-python",
 ]
 
 

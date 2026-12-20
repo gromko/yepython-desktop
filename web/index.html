@@ -151,36 +151,67 @@
           --ide-accent: #8fb4e3;
           --ide-btn-hover: rgba(255, 255, 255, 0.1);
       }
+      /* --- Кнопка Робота (верхній правий кут, на рівні логотипу) --- */
+      #btn_show_robot {
+          position: fixed;
+          top: 10px;
+          right: 20px;
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          padding: 8px;
+          border-radius: 8px;
+          transition: background-color 0.2s ease;
+      }
+      #btn_show_robot:hover {
+          background: var(--ide-btn-hover);
+      }
+      #btn_show_robot .robot-icon {
+          width: 36px;
+          height: 32px;
+          /* Колір значка залежить від теми через CSS filter */
+          filter: var(--robot-icon-filter, none);
+      }
+      :root {
+          --robot-icon-filter: none;
+      }
+      body.theme-dark {
+          --robot-icon-filter: brightness(0) invert(1);
+      }
+      body.theme-dusk {
+          --robot-icon-filter: brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(180deg);
+      }
+      /* --- Кнопка Exam (верхній правий кут, те саме місце що й Робот) --- */
+      #btn_exam_mode {
+          position: fixed;
+          top: 10px;
+          right: 20px;
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          padding: 8px;
+          border-radius: 8px;
+          transition: background-color 0.2s ease;
+      }
+      #btn_exam_mode:hover {
+          background: var(--ide-btn-hover);
+      }
+      #btn_exam_mode .exam-icon {
+          width: 48px;
+          height: 48px;
+          filter: var(--exam-icon-filter, none);
+      }
+      :root {
+          --exam-icon-filter: none;
+      }
+      body.theme-dark {
+          --exam-icon-filter: brightness(0) invert(1);
+      }
+      body.theme-dusk {
+          --exam-icon-filter: brightness(0) invert(1) sepia(1) saturate(3) hue-rotate(180deg);
+      }
       #holder {
           position: relative;
-      }
-      /* Панель завантаження файлів проєкту/завдань/світів у панелі збереження */
-      #load_files_bar {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 10px;
-          background: #f5f5f5;
-          border: 1px solid var(--ide-border);
-          border-radius: 6px;
-          font-family: sans-serif;
-          justify-content: center;
-      }
-      .load-file-btn {
-          cursor: pointer;
-          width: 32px;
-          height: 32px;
-          padding: 2px;
-          border: 1px solid var(--ide-border);
-          border-radius: 4px;
-          background: transparent;
-      }
-      .load-file-btn:hover { background: var(--ide-item-hover); }
-      .load-file-btn img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          display: block;
       }
       #file_tabs {
           display: flex;
@@ -291,7 +322,6 @@
       #file_sidebar_header {
           padding: 6px;
           border-bottom: 1px solid var(--ide-border);
-          text-align: right;
       }
       #btn_new_file {
           cursor: pointer;
@@ -302,6 +332,12 @@
           height: 26px;
           font-size: 1em;
           color: var(--ide-accent);
+          padding: 0;
+          text-align: center;
+          line-height: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
       }
       #btn_new_file:hover {
           background: var(--ide-item-hover);
@@ -317,9 +353,21 @@
           font-size: 1em;
           color: var(--ide-accent);
           margin-left: 4px;
+          padding: 0;
+          text-align: center;
+          line-height: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
       }
       .file_sidebar_btn:hover {
           background: var(--ide-item-hover);
+      }
+      .sidebar-btn-icon {
+          width: 16px;
+          height: 16px;
+          object-fit: contain;
+          display: block;
       }
       #file_sidebar_header {
           display: flex;
@@ -359,6 +407,15 @@
           color: var(--ide-accent);
           font-size: 0.95em;
           padding: 2px 6px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+      }
+      .file-menu-icon {
+          width: 14px;
+          height: 14px;
+          object-fit: contain;
+          display: block;
       }
       .file_item_menu {
           position: absolute;
@@ -497,6 +554,12 @@
     </div>
     <div id="loading"></div>
 	<img src="logo.png" id="logo" width="150" height="60" style="cursor:pointer;" title="Подвійний клац: створити ланчер програми" data-i18n-title="logo_launcher_title">
+	<button type="button" id="btn_show_robot" title="Відкрити вікно Робота" data-i18n-title="robot_window_title" style="display:none">
+		<img src="./media/robot.png" alt="Робот" class="robot-icon">
+	</button>
+	<button type="button" id="btn_exam_mode" title="Обрати завдання для іспиту" data-i18n-title="exam_mode_title" style="display:none">
+		<img src="./media/exam.png" alt="Іспит" class="exam-icon">
+	</button>
     <div id="holder" class="holder" style="display:none">
         <div id="file_tabs">
             <button type="button" id="btn_toggle_file_sidebar" title="Файли проєкту" data-i18n-title="files_toggle_title"></button>
@@ -504,10 +567,10 @@
         </div>
         <div id="file_sidebar" style="display:none">
             <div id="file_sidebar_header">
-                <button type="button" id="btn_new_file" class="file_sidebar_btn" title="Створити новий файл" data-i18n-title="create_file_title">✚</button>
-                <button type="button" id="btn_add_file" class="file_sidebar_btn" title="Додати до проєкту" data-i18n-title="add_file_title">📤</button>
-                <button type="button" id="btn_save_project" class="file_sidebar_btn" title="Зберегти проєкт" data-i18n-title="save_project_title">💾</button>
-                <button type="button" id="btn_open_project" class="file_sidebar_btn" title="Відкрити проєкт" data-i18n-title="open_project_title">📂</button>
+                <button type="button" id="btn_new_file" class="file_sidebar_btn" title="Створити новий файл" data-i18n-title="create_file_title"><img src="./media/pr-new.png" alt="+" class="sidebar-btn-icon"></button>
+                <button type="button" id="btn_add_file" class="file_sidebar_btn" title="Додати до проєкту" data-i18n-title="add_file_title"><img src="./media/pr-add.png" alt="📤" class="sidebar-btn-icon"></button>
+                <button type="button" id="btn_save_project" class="file_sidebar_btn" title="Зберегти проєкт" data-i18n-title="save_project_title"><img src="./media/pr-save.png" alt="💾" class="sidebar-btn-icon"></button>
+                <button type="button" id="btn_open_project" class="file_sidebar_btn" title="Відкрити проєкт" data-i18n-title="open_project_title"><img src="./media/pr-open.png" alt="📂" class="sidebar-btn-icon"></button>
                 <input type="file" id="project_add_input" accept=".py,.txt,.json,.csv,.png" multiple hidden>
                 <input type="file" id="project_open_input" accept=".yepp" hidden>
             </div>
@@ -527,6 +590,9 @@
         window.mml_stored = null;
 
         var examMode = false;
+        var robotMode = false;
+
+        // Парсимо URL-параметри (fallback для веб-версії)
         if (window.location.search !== '') {
             const params = new URL(window.location).searchParams;
             var modes = params.getAll("mode");
@@ -537,6 +603,7 @@
             var runCodeParam = params.get("runcode");
             var pasteParam = params.get("paste");
             examMode = modes.indexOf("exam") !== -1;
+            robotMode = modes.indexOf("robot") !== -1;
 
             if (runCodeParam) {
                 runCodeParam = runCodeParam.replace(/\s/g, "+");
@@ -564,24 +631,21 @@
                 }
             }
 
-            // Параметр paste= містить ідентифікатор сніпета на dpaste.com.
-            // Завантажуємо його "сирий" текстовий вміст і розміщуємо в редакторі —
-            // так само, як це вже робиться для параметра load= (через loadFromURL).
             if (pasteParam && !codeFromParam) {
                 loadFromURL = 'https://dpaste.com/' + encodeURIComponent(pasteParam) + '.txt';
             }
         }
 
-        if (examMode) {
+        // Налаштування режиму іспиту (викликається після визначення режиму)
+        function setupExamMode() {
+            if (!examMode) return;
             document.body.classList.add('exam-mode');
             // Завантажуємо checker.js лише в режимі іспиту (ліниве підвантаження)
-            (function loadChecker() {
+            if (!document.querySelector('script[src*="checker.js"]')) {
                 var s = document.createElement('script');
-                s.src = './lib/checker.js?v=12';
+                s.src = './lib/checker.js?v=14';
                 document.head.appendChild(s);
-            })();
-            // Кнопки режиму іспиту: Task / Test / Submit. Реальна поведінка —
-            // у PythonIDE.exam (lib.js); за замовчуванням вони нічого не роблять.
+            }
             function bindExamButton(id, handler) {
                 var el = document.getElementById(id);
                 if (!el) return;
@@ -595,27 +659,82 @@
             bindExamButton('btn_exam_task', 'onTask');
             bindExamButton('btn_exam_test', 'onTest');
             bindExamButton('btn_exam_submit', 'onSubmit');
+        }
 
-            // Якщо task=file — одразу відкрити вибір файлу завдання (як вибір файлу завдання)
-            (function autoOpenTaskFile() {
-                try {
-                    var params = new URL(window.location).searchParams;
-                    if (params.get('task') === 'file') {
-                        function tryOpen() {
-                            if (window.__checkerLoaded && window.PythonIDE && PythonIDE.exam && typeof PythonIDE.exam.onTask === 'function') {
-                                PythonIDE.exam.onTask();
-                            } else {
-                                setTimeout(tryOpen, 100);
+        // Визначаємо режим: спершу командний рядок (десктоп), потім URL (веб)
+        function applyMode(mode) {
+            if (mode === 'robot') {
+                robotMode = true;
+                examMode = false;
+            } else if (mode === 'exam') {
+                examMode = true;
+                robotMode = false;
+            }
+            // Оновлюємо видимість кнопок
+            var robotBtnEl = document.getElementById('btn_show_robot');
+            if (robotBtnEl) robotBtnEl.style.display = robotMode ? '' : 'none';
+            var examBtnEl = document.getElementById('btn_exam_mode');
+            if (examBtnEl) {
+                examBtnEl.style.display = examMode ? '' : 'none';
+                if (examMode && !examBtnEl.dataset.bound) {
+                    examBtnEl.dataset.bound = '1';
+                    examBtnEl.addEventListener('click', function() {
+                        // Відкриваємо нативний діалог вибору файлу завдання (Tauri)
+                        if (window.PyBridge && PyBridge.available && PyBridge.available()) {
+                            PyBridge.openFiles(false).then(function(files) {
+                                if (files && files.length > 0) {
+                                    var file = files[0];
+                                    if (file.text) {
+                                        try {
+                                            var task = JSON.parse(file.text);
+                                            // Передаємо завдання в checker
+                                            window.yeppLoadedTask = task;
+                                            // Чекаємо завантаження checker.js
+                                            var tryShow = function() {
+                                                if (window.__checkerLoaded && window.PythonIDE && PythonIDE.exam && typeof PythonIDE.exam.onTask === 'function') {
+                                                    PythonIDE.exam.onTask();
+                                                } else {
+                                                    setTimeout(tryShow, 100);
+                                                }
+                                            };
+                                            tryShow();
+                                        } catch (e) {
+                                            alert('Помилка читання файлу завдання: ' + e.message);
+                                        }
+                                    }
+                                }
+                            }).catch(function(err) {
+                                console.error('Помилка відкриття файлу:', err);
+                            });
+                        } else {
+                            // Fallback: HTML file input (для веб-версії)
+                            if (typeof window.__pickTaskFile === 'function') {
+                                window.__pickTaskFile().then(function(task) {
+                                    if (task && window.PythonIDE && PythonIDE.exam) {
+                                        PythonIDE.exam.onTask();
+                                    }
+                                });
                             }
                         }
-                        if (document.readyState === 'loading') {
-                            document.addEventListener('DOMContentLoaded', tryOpen);
-                        } else {
-                            tryOpen();
-                        }
-                    }
-                } catch (e) {}
-            })();
+                    });
+                }
+            }
+            // Налаштовуємо режим іспиту
+            if (examMode) setupExamMode();
+        }
+
+        // Спершу застосовуємо режим з URL (якщо є)
+        applyMode(examMode ? 'exam' : (robotMode ? 'robot' : ''));
+
+        // Потім намагаємось отримати режим з командного рядка (десктопний застосунок)
+        if (window.PyBridge && PyBridge.available && PyBridge.available()) {
+            PyBridge.getAppMode().then(function(mode) {
+                if (mode === 'robot' || mode === 'exam') {
+                    applyMode(mode);
+                }
+            }).catch(function() {
+                // Ignorujem — залишаємось на URL-режимі
+            });
         }
 
         if (viewEmbed) {
@@ -758,6 +877,16 @@
             </button>
         </fieldset>
     </div>
+    <div id="about_dialog" title="Про програму" style="display:none;">
+        <div style="text-align:center; padding:20px;">
+            <img src="./logo.png" alt="ЄPython" style="max-width:200px; margin-bottom:16px;">
+            <p><strong>ЄPython — навчальне середовище програмування</strong></p>
+            <p>Розробники: Григорій Громко, Олександр Мізюк</p>
+            <p>2018-2027</p>
+            <p>На основі оригінального коду Create With Code by Pete Dring</p>
+            <p>Ліцензія: Affero GPL 3.0</p>
+        </div>
+    </div>
     <div id="dlg" title="mycode.py" data-i18n-title="file_tab_name_title" style="display:none">        
         <div id="output"></div>        
         <!-- Контейнер вікон tkinter (TkDesktop). Окремо від #output, бо вивід
@@ -797,11 +926,6 @@
                 </div>
             </fieldset>
 
-            <div id="load_files_bar" style="margin-top: 16px;">
-                <button type="button" id="btn_load_yepp" class="load-file-btn" title="Відкрити проєкт (.yepp)"><img src="./media/load-yepp.png" alt=".yepp"></button>
-                <button type="button" id="btn_load_task" class="load-file-btn" title="Відкрити набір завдань (.task)"><img src="./media/load-task.png" alt=".task"></button>
-                <input type="file" id="load_task_input" accept=".task,.json,.task.json,application/json" hidden>
-            </div>
 
 
         </div>

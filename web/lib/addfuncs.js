@@ -9,6 +9,8 @@
         { name: 'turtle',     pip: null,            descKey: 'rt_lib_desc_turtle' },
         { name: 'sqlite3',    pip: null,            descKey: 'rt_lib_desc_sqlite3' },
         { name: 'os',         pip: null,            descKey: 'rt_lib_desc_os' },
+        { name: 'csv',        pip: null,            descKey: 'rt_lib_desc_csv' },
+        { name: 'json',       pip: null,            descKey: 'rt_lib_desc_json' },
         { name: 'numpy',      pip: 'numpy',         descKey: 'rt_lib_desc_numpy' },
         { name: 'pandas',     pip: 'pandas',        descKey: 'rt_lib_desc_pandas' },
         { name: 'matplotlib', pip: 'matplotlib',    descKey: 'rt_lib_desc_matplotlib' },
@@ -168,29 +170,6 @@
             openRuntimeDialog();
         });
         $('#btn_rt_pip_install').on('click', installMissing);
-
-        // Панель завантаження: .yepp / .task
-        $('#btn_load_yepp').on('click', function () { document.getElementById('project_open_input').click(); });
-        $('#btn_load_task').on('click', function () { document.getElementById('load_task_input').click(); });
-
-        document.getElementById('load_task_input').addEventListener('change', function (e) {
-            var file = e.target.files && e.target.files[0];
-            if (!file) return;
-            var reader = new FileReader();
-            reader.onload = function () {
-                try {
-                    var task = JSON.parse(reader.result);
-                    window.yeppLoadedTask = task;
-                    if (window.PythonIDE && PythonIDE.exam) PythonIDE.exam.onTask();
-                    else PythonIDE.showHint(selectedLang !== 'uk' ? 'Task loaded' : 'Завдання завантажено');
-                } catch (err) {
-                    console.error(err);
-                    PythonIDE.showHint(selectedLang !== 'uk' ? 'Invalid task file' : 'Некоректний файл завдання');
-                }
-            };
-            reader.readAsText(file);
-            e.target.value = '';
-        });
 
     });
 })();

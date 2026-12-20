@@ -27,6 +27,7 @@ const PROBE_SCRIPT: &str = r#"
 import importlib, importlib.metadata, importlib.util, json, sys
 MODULES = {
     "tkinter": None, "turtle": None, "sqlite3": None,
+    "os": None, "csv": None, "json": None,
     "numpy": "numpy", "pandas": "pandas", "matplotlib": "matplotlib",
     "PIL": "Pillow", "pygame": "pygame", "requests": "requests",
     "bs4": "beautifulsoup4", "scipy": "scipy", "easygui": "easygui",
@@ -84,6 +85,10 @@ struct ReplHandle {
     finished: Arc<AtomicBool>,
 }
 
+struct RobotHandle {
+    child: Child,
+}
+
 struct Inner {
     system_python: Option<PathBuf>,
     runner: PathBuf,
@@ -92,7 +97,19 @@ struct Inner {
     env_lock: Mutex<()>,
     run: Mutex<Option<RunHandle>>,
     repl: Mutex<Option<ReplHandle>>,
+    robot: Mutex<Option<RobotHandle>>,
+    app_mode: String,
     counter: AtomicU64,
+}
+
+/// Читає режим застосунку з аргументів командного рядка (--mode=robot|exam).
+fn parse_app_mode() -> String {
+    for arg in std::env::args() {
+        if let Some(mode) = arg.strip_prefix("--mode=") {
+            return mode.to_string();
+        }
+    }
+    String::new()
 }
 
 fn write_line(stdin: &Arc<Mutex<ChildStdin>>, value: &Value) -> Result<(), String> {
@@ -432,6 +449,16 @@ fn stop_run_inner(inner: &Inner) {
     }
 }
 
+/// Закрити вікно Робота, якщо воно відкрите (перед запуском програми).
+fn close_robot_inner(inner: &Inner) {
+    if let Ok(mut guard) = inner.robot.lock() {
+        if let Some(mut handle) = guard.take() {
+            let _ = handle.child.kill();
+            let _ = handle.child.wait();
+        }
+    }
+}
+
 // ------------------------------------------------------------------ commands
 
 #[derive(Serialize)]
@@ -455,6 +482,7 @@ async fn run_python(
 ) -> Result<RunResult, String> {
     let inner = app.state::<Arc<Inner>>().inner().clone();
     stop_run_inner(&inner);
+    close_robot_inner(&inner);
 
     let python = resolve_python(&app, &inner).await?;
     let mut child = spawn_agent(&python, &inner.runner, "run", ld_lib_of(&inner).as_ref())?;
@@ -618,6 +646,109 @@ fn python_continue(app: tauri::AppHandle) -> Result<bool, String> {
 fn stop_python(app: tauri::AppHandle) {
     let inner = app.state::<Arc<Inner>>().inner().clone();
     stop_run_inner(&inner);
+}
+
+/// Повертає режим застосунку з аргументів командного рядка (--mode=robot|exam).
+/// Пустий рядок означає звичайний режим.
+#[tauri::command]
+fn get_app_mode(app: tauri::AppHandle) -> String {
+    let inner = app.state::<Arc<Inner>>().inner().clone();
+    inner.app_mode.clone()
+}
+
+/// Перемкнути вікно Робота (robot-python): якщо відкрите — закрити, інакше — відкрити.
+/// Повертає true, якщо вікно відкрите після натискання, false — якщо закрите.
+/// Вивід процесу Робота (stdout/stderr) пересилається у фронтенд через події "py-event".
+#[tauri::command]
+async fn show_robot(app: tauri::AppHandle, event_token: String) -> Result<bool, String> {
+    let inner = app.state::<Arc<Inner>>().inner().clone();
+
+    // Перевіряємо, чи процес Робота вже запущено
+    {
+        let mut guard = inner.robot.lock().map_err(|e| e.to_string())?;
+        if let Some(handle) = guard.as_mut() {
+            // Перевіряємо, чи процес ще живий
+            match handle.child.try_wait() {
+                Ok(Some(_status)) => {
+                    // Процес завершився — очищаємо
+                    *guard = None;
+                }
+                Ok(None) => {
+                    // Процес досі працює — закриваємо його
+                    let _ = handle.child.kill();
+                    let _ = handle.child.wait();
+                    *guard = None;
+                    return Ok(false); // вікно закрито
+                }
+                Err(_) => {
+                    *guard = None;
+                }
+            }
+        }
+    }
+
+    // Процеса немає — відкриваємо вікно Робота
+    let python = resolve_python(&app, &inner).await?;
+    let ld_lib = inner.ld_lib.lock().ok().and_then(|g| g.clone());
+
+    // Створюємо тимчасовий скрипт для запуску Robota
+    let tmp_dir = std::env::temp_dir().join("yepython-robot");
+    let _ = std::fs::create_dir_all(&tmp_dir);
+    let script_path = tmp_dir.join("robot_launcher.py");
+    let script_content = "import robot\n";
+    if std::fs::write(&script_path, script_content).is_err() {
+        return Err("Не вдалося створити скрипт Робота".to_string());
+    }
+
+    // Запускаємо Python з piped stdout/stderr для захоплення виводу
+    let mut cmd = python_command(&python, ld_lib.as_ref());
+    cmd.arg(&script_path)
+        .env("PYTHONUNBUFFERED", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = cmd.spawn()
+        .map_err(|e| format!("Не вдалося запустити Робота: {e}"))?;
+
+    // Захоплюємо stdout і stderr для пересилання у фронтенд
+    if let Some(stdout) = child.stdout.take() {
+        let app_out = app.clone();
+        let token = event_token.clone();
+        std::thread::spawn(move || {
+            let reader = BufReader::new(stdout);
+            for line in reader.lines() {
+                if let Ok(line) = line {
+                    let _ = app_out.emit("py-event", json!({
+                        "token": token,
+                        "evt": {"t": "out", "s": "stdout", "d": line + "\n"}
+                    }));
+                }
+            }
+        });
+    }
+    if let Some(stderr) = child.stderr.take() {
+        let app_err = app.clone();
+        let token = event_token.clone();
+        std::thread::spawn(move || {
+            let reader = BufReader::new(stderr);
+            for line in reader.lines() {
+                if let Ok(line) = line {
+                    let _ = app_err.emit("py-event", json!({
+                        "token": token,
+                        "evt": {"t": "out", "s": "stderr", "d": line + "\n"}
+                    }));
+                }
+            }
+        });
+    }
+
+    // Зберігаємо процес для подальшого закриття
+    {
+        let mut guard = inner.robot.lock().map_err(|e| e.to_string())?;
+        *guard = Some(RobotHandle { child });
+    }
+
+    Ok(true) // вікно відкрите
 }
 
 #[tauri::command]
@@ -1141,6 +1272,20 @@ fn write_if_changed(path: &PathBuf, content: &str) {
 fn prepare_runner() -> PathBuf {
     let dir = std::env::temp_dir().join("yepython-runner");
     let _ = std::fs::create_dir_all(&dir);
+    // Remove stale local bridge modules from older versions. They shadow
+    // real PyPI packages (robot-python provides import name "robot").
+    for stale in [
+        "robot.py",
+        "arduino.py",
+        "microbit.py",
+        "radio.py",
+        "speech.py",
+        "audio.py",
+        "music.py",
+    ] {
+        let _ = std::fs::remove_file(dir.join(stale));
+    }
+    let _ = std::fs::remove_dir_all(dir.join("__pycache__"));
     let path = dir.join("runner.py");
     write_if_changed(&path, RUNNER_PY);
     path
@@ -1163,6 +1308,8 @@ pub fn run() {
         runner: prepare_runner(),
         run: Mutex::new(None),
         repl: Mutex::new(None),
+        robot: Mutex::new(None),
+        app_mode: parse_app_mode(),
         counter: AtomicU64::new(0),
     });
 
@@ -1183,6 +1330,8 @@ pub fn run() {
             python_stdin,
             python_continue,
             stop_python,
+            get_app_mode,
+            show_robot,
             repl_eval,
             repl_reset,
             python_info,

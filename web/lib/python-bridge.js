@@ -48,7 +48,7 @@ window.PyBridge = (function () {
             if (!p || !p.token) return;
             var h = handlers.get(p.token);
             if (h) {
-                try { h(evt); } catch (err) { console.error(err); }
+                try { h(p.evt); } catch (err) { console.error(err); }
             }
         });
         return listenerReady;
@@ -73,6 +73,12 @@ window.PyBridge = (function () {
         // -> {found, version, executable, modules: {name: {installed, version}}}
         info: function () {
             return invoke('python_info');
+        },
+
+        // Режим застосунку з аргументів командного рядка (--mode=robot|exam).
+        // -> рядок: "", "robot", "exam"
+        getAppMode: function () {
+            return invoke('get_app_mode', {});
         },
 
         // Запустити програму. opts: {files, assets, entry, mode, animDelayMs, breakpoints}
@@ -153,6 +159,13 @@ window.PyBridge = (function () {
         // -> [{name, text|null, dataUrl|null, base64}]
         openFiles: function (multiple) {
             return invoke('open_files', { multiple: !!multiple });
+        },
+        // Перемкнути вікно Робота (robot-python). onEvent отримує вивід процесу.
+        // -> true (відкрите) / false (закрите)
+        showRobot: function (onEvent) {
+            return withEvents(onEvent, function (token) {
+                return invoke('show_robot', { eventToken: token });
+            });
         }
     };
 })();

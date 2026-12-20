@@ -242,6 +242,12 @@ body.exam-mode #exam_toolbar {
 #exam_check_dialog .chk-warn { color: #b36b00; }
 #exam_check_dialog .chk-dim { color: #777; }
 #exam_check_dialog .chk-head { color: #1a4fa0; font-weight: 600; }
+.chk-ok-icon {
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  margin-right: 3px;
+}
 #recover {
   width: 80%;
 }
@@ -1297,6 +1303,6 @@ div.ui-dialog:has(#shortcuts_help) {
 
 /* --- ЄPython desktop: виконання CPython --- */
 .py-current-line { background: rgba(255, 235, 59, 0.35) !important; }
-.py-stderr { color: #e06c75; }
+.py-stderr { color: #f00; }
 .console_input { color: #388e3c; font-weight: bold; }
 .rt-removed-note { font-size: 0.83em; margin-top: 8px; }

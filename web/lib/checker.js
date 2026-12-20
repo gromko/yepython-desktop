@@ -936,7 +936,7 @@
       (rep.fatal || []).forEach(function (f) { out.push({ tag: "", text: f }); });
       return out;
     }
-    if (rep.ok) out.push({ tag: "ok", text: tr("chk_all_match_full", "✅ УСЕ ВІДПОВІДАЄ ЗРАЗКУ") });
+    if (rep.ok) out.push({ tag: "ok", text: tr("chk_all_match_full", "<img src=\"./media/correct.png\" class=\"chk-ok-icon\" alt=\"✓\"> УСЕ ВІДПОВІДАЄ ЗРАЗКУ") });
     else out.push({ tag: "err", text: tr("chk_diffs", "❌ Проблем: ") + rep.ndiffs });
     if (rep.total !== undefined) out.push({ tag: "head", text: tr("chk_score", "Рівень: ") + rep.earned + tr("chk_of", " з ") + rep.total + " (" + rep.percent + "%)" });
     if (rep.similar) {
@@ -953,7 +953,7 @@
       out.push({ tag: "head", text: "—— " + st.label + " ——" });
       if (!st.diffs || !st.diffs.length) {
         if (st.repeated) out.push({ tag: "dim", text: tr("chk_no_new_diffs", "  (нових відмінностей немає; ") + st.repeated + tr("chk_prev_remain", " попередніх лишаються)") });
-        else out.push({ tag: "ok", text: tr("chk_step_match", "  ✅ збігається") });
+        else out.push({ tag: "ok", text: tr("chk_step_match", "  <img src=\"./media/correct.png\" class=\"chk-ok-icon\" alt=\"✓\"> збігається") });
         return;
       }
       st.diffs.slice(0, maxPerStep).forEach(function (d) { out.push({ tag: "err", text: "  • " + d }); });
@@ -1091,6 +1091,10 @@
 
   // Сигнал для index.html, що checker.js завантажено
   window.__checkerLoaded = true;
+
+  // Експорт pickTaskFile для кнопки Exam у десктопному застосунку
+  // (відкриває діалог вибору файлу завдання з комп'ютера)
+  window.__pickTaskFile = pickTaskFile;
 
   // ---------- Облік виконання завдання ----------
   var taskStarted = false;
@@ -1345,7 +1349,9 @@
       var lines = formatReport(rep);
       var html = lines.map(function (l) {
         var cls = l.tag || "";
-        return "<div class='chk-" + cls + "'>" + escapeHtml(l.text) + "</div>";
+        // Для тегу "ok" текст містить i18n-керовані img-теги — не екрануємо
+        var text = (cls === "ok") ? l.text : escapeHtml(l.text);
+        return "<div class='chk-" + cls + "'>" + text + "</div>";
       }).join("");
       $d.html(html);
     } catch (e) {
@@ -1360,7 +1366,7 @@
     var completionTime = _ct.getFullYear() + "-" + String(_ct.getMonth() + 1).padStart(2, "0") + "-" + String(_ct.getDate()).padStart(2, "0") + " " + String(_ct.getHours()).padStart(2, "0") + ":" + String(_ct.getMinutes()).padStart(2, "0") + ":" + String(_ct.getSeconds()).padStart(2, "0");
     var ip = await fetchUserIP();
     var lastScore = (lastCheckResult && lastCheckResult.total) ? (lastCheckResult.earned + " / " + lastCheckResult.total + " (" + lastCheckResult.percent + "%)") : tr("exam_no_checks", "—");
-    var lastStatus = lastCheckResult ? (lastCheckResult.ok ? tr("exam_status_ok", "✅ Усе відповідає") : ("❌ " + lastCheckResult.ndiffs + tr("exam_diffs_word", " відмінностей"))) : tr("exam_no_checks", "перевірок ще не було");
+    var lastStatus = lastCheckResult ? (lastCheckResult.ok ? tr("exam_status_ok", "<img src=\"./media/correct.png\" class=\"chk-ok-icon\" alt=\"✓\"> Усе відповідає") : ("❌ " + lastCheckResult.ndiffs + tr("exam_diffs_word", " відмінностей"))) : tr("exam_no_checks", "перевірок ще не було");
     var qrStatus = lastCheckResult ? (lastCheckResult.ok ? "OK" : ("FAIL:" + lastCheckResult.ndiffs)) : "NONE";
     // Кількість символів у вікні редактора коду
     var codeText = "";
@@ -1384,7 +1390,7 @@
       "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_code_chars", "Символів у коді")) + "</td><td style='padding:4px;'>" + codeChars + "</td></tr>" +
       "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_pastes", "Вставок з буфера")) + "</td><td style='padding:4px;'>" + pasteCount + " (" + pastedChars + " " + escapeHtml(tr("exam_submit_chars", "симв.")) + ")</td></tr>" +
       "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_checks", "Перевірок (Check)")) + "</td><td style='padding:4px;'>" + checkCount + "</td></tr>" +
-      "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_lastresult", "Останній результат")) + "</td><td style='padding:4px;'>" + escapeHtml(lastStatus) + " — " + escapeHtml(lastScore) + "</td></tr>" +
+      "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_lastresult", "Останній результат")) + "</td><td style='padding:4px;'>" + lastStatus + " — " + escapeHtml(lastScore) + "</td></tr>" +
       "<tr><td style='padding:4px;font-weight:600;'>" + escapeHtml(tr("exam_submit_ip", "IP комп'ютера")) + "</td><td style='padding:4px;'>" + escapeHtml(ip || "—") + "</td></tr>" +
       "</table>" +
       "<div style='margin-top:12px;'><button type='button' id='btn_exam_save'>" + escapeHtml(tr("exam_save_btn", "Зберегти")) + "</button></div>" +
