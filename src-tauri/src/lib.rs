@@ -1351,19 +1351,35 @@ pub fn run_with_splash(splash_close: Arc<AtomicBool>, splash_progress: Arc<Atomi
     run_internal(Some(splash_close), Some(splash_progress));
 }
 
-fn run_internal(splash_close: Option<Arc<AtomicBool>>, _splash_progress: Option<Arc<AtomicU8>>) {
+fn run_internal(splash_close: Option<Arc<AtomicBool>>, splash_progress: Option<Arc<AtomicU8>>) {
+    // Оновлює прогрес на сплеші (якщо він є).
+    let set_progress = |v: u8| {
+        if let Some(p) = &splash_progress {
+            p.store(v, Ordering::Relaxed);
+        }
+    };
+
+    set_progress(20);
+
     // На машинах без доступу до /dev/dri/render (користувач не в групі render)
     // WebKitGTK падає з "Failed to create GBM buffer" і вікно лишається сірим.
     // Програмний композитінг надійніший; для звичайного UI цього достатньо.
     if std::env::var_os("WEBKIT_DISABLE_COMPOSITING_MODE").is_none() {
         std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
     }
+
+    let system_python = find_python();
+    set_progress(40);
+
+    let runner = prepare_runner();
+    set_progress(55);
+
     let inner = Arc::new(Inner {
-        system_python: find_python(),
+        system_python,
         resolved: Mutex::new(None),
         ld_lib: Mutex::new(None),
         env_lock: Mutex::new(()),
-        runner: prepare_runner(),
+        runner,
         run: Mutex::new(None),
         repl: Mutex::new(None),
         robot: Mutex::new(None),
@@ -1371,15 +1387,27 @@ fn run_internal(splash_close: Option<Arc<AtomicBool>>, _splash_progress: Option<
         counter: AtomicU64::new(0),
     });
 
+    let progress_for_setup = splash_progress.clone();
+
     tauri::Builder::default()
         .manage(inner)
         .setup(move |app| {
-            // Delay showing the window slightly to let WebView finish loading,
-            // then close the splash screen.
+            if let Some(p) = &progress_for_setup {
+                p.store(70, Ordering::Relaxed);
+            }
+
+            // Показуємо головне вікно, плавно доводимо прогрес до 100%
+            // і закриваємо сплеш.
             let handle = app.handle().clone();
             let splash_close_clone = splash_close.clone();
+            let progress_clone = progress_for_setup.clone();
             std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_millis(400));
+                for v in [80u8, 90, 100] {
+                    std::thread::sleep(std::time::Duration::from_millis(130));
+                    if let Some(p) = &progress_clone {
+                        p.store(v, Ordering::Relaxed);
+                    }
+                }
                 if let Some(window) = handle.get_webview_window("main") {
                     let _ = window.show();
                     let _ = window.set_focus();

@@ -17,6 +17,7 @@ const COLOR_LOGO_BG: u32 = 0x00ffffff; // White behind logo
 const COLOR_BAR_BG: u32 = 0x00e0e0e0;  // Light gray progress bar background
 const COLOR_BAR_FG: u32 = 0x004a9eff;  // Blue progress bar fill
 const COLOR_TEXT: u32 = 0x00333333;    // Dark gray text
+const COLOR_BORDER: u32 = 0x00c8c8c8;  // Thin window border
 
 /// Load a PNG image from bytes and return (width, height, RGB buffer)
 fn load_png_from_bytes(bytes: &[u8]) -> Option<(usize, usize, Vec<u32>)> {
@@ -139,8 +140,8 @@ pub fn run_splash(close_flag: Arc<AtomicBool>, progress: Arc<AtomicU8>) {
         SPLASH_WIDTH,
         SPLASH_HEIGHT,
         WindowOptions {
-            borderless: false,
-            title: true,
+            borderless: true,
+            title: false,
             resize: false,
             ..Default::default()
         },
@@ -196,6 +197,12 @@ pub fn run_splash(close_flag: Arc<AtomicBool>, progress: Arc<AtomicU8>) {
         let text_x = bar_x + bar_width / 2 - (progress_text.len() * 4) / 2;
         let text_y = bar_y - 12;
         draw_text(&mut buffer, SPLASH_WIDTH, SPLASH_HEIGHT, &progress_text, text_x, text_y, COLOR_TEXT);
+
+        // Тонка рамка по периметру (вікно без системної рамки)
+        fill_rect(&mut buffer, SPLASH_WIDTH, SPLASH_HEIGHT, 0, 0, SPLASH_WIDTH, 1, COLOR_BORDER);
+        fill_rect(&mut buffer, SPLASH_WIDTH, SPLASH_HEIGHT, 0, SPLASH_HEIGHT - 1, SPLASH_WIDTH, 1, COLOR_BORDER);
+        fill_rect(&mut buffer, SPLASH_WIDTH, SPLASH_HEIGHT, 0, 0, 1, SPLASH_HEIGHT, COLOR_BORDER);
+        fill_rect(&mut buffer, SPLASH_WIDTH, SPLASH_HEIGHT, SPLASH_WIDTH - 1, 0, 1, SPLASH_HEIGHT, COLOR_BORDER);
 
         window.update_with_buffer(&buffer, SPLASH_WIDTH, SPLASH_HEIGHT).ok();
     }
