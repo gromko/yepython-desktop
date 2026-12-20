@@ -537,6 +537,15 @@
     
 </head>
 <body>
+    <!-- Екран завантаження при першому запуску (створення venv) -->
+    <div id="setup_loading" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--ide-topbar-bg, #f4f6f8); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <img src="./logo.png" alt="ЄPython" style="max-width:200px; margin-bottom:24px;">
+        <div style="font-size:1.2em; margin-bottom:16px;" data-i18n="setup_loading_title">Перший запуск — налаштування середовища</div>
+        <div id="setup_progress_bar" style="width:300px; height:20px; background:var(--ide-border, #ccc); border-radius:10px; overflow:hidden; margin-bottom:12px;">
+            <div id="setup_progress_fill" style="width:0%; height:100%; background:var(--ide-accent, #5b7fa6); transition:width 0.3s;"></div>
+        </div>
+        <div id="setup_progress_text" style="font-size:0.95em; color:var(--ide-text, #333);" data-i18n="setup_loading_wait">Будь ласка, зачекайте...</div>
+    </div>
     <!-- Режим іспиту (?mode=exam): кнопки Task / Test / Submit вгорі по центру -->
     <div id="exam_toolbar">
         <button type="button" class="exam-btn" id="btn_exam_task">
@@ -736,6 +745,50 @@
                 // Ignorujem — залишаємось на URL-режимі
             });
         }
+
+        // --- Екран завантаження при першому запуску (створення venv) ---
+        (function setupLoadingScreen() {
+            if (!window.PyBridge || !PyBridge.available()) return;
+            var $loading = $('#setup_loading');
+            var $fill = $('#setup_progress_fill');
+            var $text = $('#setup_progress_text');
+            var stageProgress = {
+                'venv_create': 10,
+                'pip_bootstrap': 25,
+                'bootstrap_packages': 40,
+                'requirements_install': 60,
+                'done': 100
+            };
+            // Перевіряємо, чи venv уже готовий
+            PyBridge.info().then(function(info) {
+                if (info && info.found) {
+                    // Python уже налаштовано — екран не потрібен
+                    return;
+                }
+                // venv не готовий — показуємо екран завантаження
+                $loading.show();
+                // Приховуємо основний UI
+                $('#logo, #holder, #footer, #hintBar').hide();
+                // Слухаємо події прогресу
+                if (window.__TAURI__ && window.__TAURI__.event) {
+                    window.__TAURI__.event.listen('setup-progress', function(e) {
+                        var p = e.payload;
+                        if (!p) return;
+                        var pct = stageProgress[p.stage] || 0;
+                        $fill.css('width', pct + '%');
+                        if (p.detail) $text.text(p.detail);
+                        if (p.stage === 'done') {
+                            setTimeout(function() {
+                                $loading.hide();
+                                $('#logo, #holder, #footer, #hintBar').show();
+                            }, 500);
+                        }
+                    });
+                }
+            }).catch(function() {
+                // Помилка — не показуємо екран
+            });
+        })();
 
         if (viewEmbed) {
             $('#logo').hide();

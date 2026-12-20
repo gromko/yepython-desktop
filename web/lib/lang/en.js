@@ -120,6 +120,8 @@ window.translations.en = {
     rt_lib_desc_os: "Working with the file system",
     rt_lib_desc_csv: "Working with CSV files",
     rt_lib_desc_json: "Working with JSON data",
+    setup_loading_title: "First launch — setting up the environment",
+    setup_loading_wait: "Please wait...",
     rt_lib_desc_pil: "Image processing (Pillow)",
     rt_lib_desc_scipy: "Scientific computing (SciPy)",
     rt_lib_desc_requests: "HTTP requests (requests)",

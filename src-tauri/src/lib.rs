@@ -274,10 +274,20 @@ fn create_venv_offline(
     wheels: &PathBuf,
     requirements: Option<&PathBuf>,
     log: &PathBuf,
+    app: Option<&tauri::AppHandle>,
 ) -> Result<(), String> {
+    let emit_progress = |stage: &str, detail: &str| {
+        if let Some(app) = app {
+            let _ = app.emit("setup-progress", json!({
+                "stage": stage,
+                "detail": detail,
+            }));
+        }
+    };
     let ld = base.join("lib");
     let _ = std::fs::remove_dir_all(venv_dir);
     // 1) venv без pip (у bundled-інтерпретатора Debian немає ensurepip-wheel)
+    emit_progress("venv_create", "Створення віртуального середовища...");
     let mut c = python_command(bundled_py, Some(&ld));
     c.env("PYTHONHOME", base)
         .arg("-m")
@@ -290,6 +300,7 @@ fn create_venv_offline(
     #[cfg(not(unix))]
     let venv_py = venv_dir.join("Scripts").join("python.exe");
     // 2) pip bootstrap: розпакувати pip-wheel у site-packages venv
+    emit_progress("pip_bootstrap", "Налаштування pip...");
     let pip_wheel = std::fs::read_dir(wheels)
         .map_err(|e| e.to_string())?
         .filter_map(|e| e.ok())
@@ -310,6 +321,7 @@ fn create_venv_offline(
         .arg(&purelib);
     run_logged(&mut c, log, "pip bootstrap")?;
     // 3) setuptools+wheel, потім офлайн-вимоги (без мережі)
+    emit_progress("bootstrap_packages", "Встановлення базових пакетів...");
     let mut c = python_command(&venv_py, Some(&ld));
     c.arg("-m")
         .arg("pip")
@@ -321,6 +333,7 @@ fn create_venv_offline(
         .arg("setuptools")
         .arg("wheel");
     run_logged(&mut c, log, "offline bootstrap packages")?;
+    emit_progress("requirements_install", "Встановлення бібліотек (це може зайняти кілька хвилин)...");
     let mut c = python_command(&venv_py, Some(&ld));
     c.arg("-m")
         .arg("pip")
@@ -339,6 +352,7 @@ fn create_venv_offline(
         }
     }
     run_logged(&mut c, log, "offline requirements install")?;
+    emit_progress("done", "Налаштування завершено!");
     Ok(())
 }
 
@@ -365,7 +379,19 @@ impl Inner {
                 return Ok(p);
             }
         }
-        let _lock = self.env_lock.lock().map_err(|e| e.to_string())?;
+        // try_lock замість lock: якщо фонове налаштування venv уже триває,
+        // не блокуємо виклик — одразу повертаємо системний Python як фолбек,
+        // щоб UI не зависав на кілька хвилин під час першого запуску.
+        let _lock = match self.env_lock.try_lock() {
+            Ok(guard) => guard,
+            Err(_) => {
+                // Налаштування вже триває в іншому потоці — фолбек на системний Python
+                if let Some(p) = self.system_python.clone().or_else(find_python) {
+                    return Ok(p);
+                }
+                return Err("Python setup is in progress, please wait...".to_string());
+            }
+        };
         if let Some(p) = self.cached_python() {
             return Ok(p);
         }
@@ -394,7 +420,7 @@ impl Inner {
             if let Some(wheels) = find_wheels(app) {
                 let req = find_requirements(app);
                 match create_venv_offline(
-                    &bundled_py, &base, &venv_dir, &wheels, req.as_ref(), &log,
+                    &bundled_py, &base, &venv_dir, &wheels, req.as_ref(), &log, Some(app),
                 ) {
                     Ok(()) => {
                         let _ = std::fs::write(&marker, "ok\n");

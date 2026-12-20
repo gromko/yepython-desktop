@@ -120,6 +120,8 @@ window.translations.uk = {
     rt_lib_desc_os: "Робота з файловою системою",
     rt_lib_desc_csv: "Робота з CSV-файлами",
     rt_lib_desc_json: "Робота з JSON-даними",
+    setup_loading_title: "Перший запуск — налаштування середовища",
+    setup_loading_wait: "Будь ласка, зачекайте...",
     rt_lib_desc_pil: "Опрацьовування зображень (Pillow)",
     rt_lib_desc_scipy: "Наукові обчислення (SciPy)",
     rt_lib_desc_requests: "HTTP-запити (requests)",
